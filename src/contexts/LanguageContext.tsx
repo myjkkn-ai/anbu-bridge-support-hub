@@ -189,6 +189,8 @@ const translations: Translations = {
   "upi.recipientUpiId": { ta: "பெறுநரின் UPI ID", en: "Recipient UPI ID", hi: "प्राप्तकर्ता की UPI ID" },
   "upi.recipientPhone": { ta: "பெறுநர் மொபைல் எண்", en: "Recipient mobile number", hi: "प्राप्तकर्ता का मोबाइल नंबर" },
   "upi.qrAlt": { ta: "UPI தான QR குறியீடு", en: "UPI donation QR code", hi: "UPI दान QR कोड" },
+  "upi.qrAmountHint": { ta: "தொகையைத் தேர்ந்தெடுத்தால் QR-ல் அந்தத் தொகை சேரும்", en: "Select an amount to include it in the QR code", hi: "राशि चुनें और वह QR कोड में जुड़ जाएगी" },
+  "upi.qrAmountReady": { ta: "தேர்ந்தெடுத்த தொகை இந்த QR-ல் சேர்க்கப்பட்டுள்ளது", en: "Your selected amount is included in this QR code", hi: "चुनी गई राशि इस QR कोड में शामिल है" },
   "upi.paymentNotice": { ta: "பணம் செலுத்துவதற்கு முன் UPI app-ல் பெறுநரின் பெயரை சரிபார்க்கவும். பணம் வந்ததையும் அறிவிப்பையும் வங்கி அல்லது UPI app மட்டுமே உறுதிப்படுத்தும்.", en: "Check the recipient name in your UPI app before paying. Only the bank or UPI app can confirm the transfer and send payment alerts.", hi: "भुगतान से पहले अपने UPI ऐप में प्राप्तकर्ता का नाम जांचें। केवल बैंक या UPI ऐप भुगतान और अलर्ट की पुष्टि कर सकता है।" },
   "upi.selectAmount": { ta: "தான தொகையை தேர்ந்தெடுக்கவும்", en: "Select donation amount", hi: "दान राशि चुनें" },
   "upi.otherAmount": { ta: "வேறு தொகை உள்ளிடவும்", en: "Enter other amount", hi: "अन्य राशि दर्ज करें" },

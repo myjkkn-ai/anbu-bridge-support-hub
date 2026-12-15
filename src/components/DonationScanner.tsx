@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +17,7 @@ const DonationScanner = () => {
   const { toast } = useToast();
   const { t } = useLanguage();
   const [amount, setAmount] = useState<string>("");
+  const [qrCodeSource, setQrCodeSource] = useState(verifiedKotakUpiQr.url);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -28,6 +30,34 @@ const DonationScanner = () => {
   const [hasConsent, setHasConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const recipientMobileNumber = "9655604795";
+
+  useEffect(() => {
+    let isActive = true;
+    const normalizedAmount = amount.trim();
+
+    if (!normalizedAmount || Number(normalizedAmount) <= 0) {
+      setQrCodeSource(verifiedKotakUpiQr.url);
+      return () => {
+        isActive = false;
+      };
+    }
+
+    QRCode.toDataURL(createUpiPaymentUrl(normalizedAmount), {
+      width: 384,
+      margin: 1,
+      errorCorrectionLevel: "M",
+    })
+      .then((value) => {
+        if (isActive) setQrCodeSource(value);
+      })
+      .catch(() => {
+        if (isActive) setQrCodeSource(verifiedKotakUpiQr.url);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [amount]);
 
   const copyUpiId = () => {
     navigator.clipboard.writeText(UPI_RECIPIENT_ID);
@@ -123,8 +153,11 @@ const DonationScanner = () => {
           <div className="bg-card rounded-2xl border border-border p-6 md:p-8 shadow-card">
             <div className="text-center mb-8">
               <div className="inline-block p-4 bg-background rounded-2xl border border-border shadow-soft">
-                <img src={verifiedKotakUpiQr.url} alt={t("upi.qrAlt")} className="w-48 h-48 rounded-xl" />
+                <img src={qrCodeSource} alt={t("upi.qrAlt")} className="w-48 h-48 rounded-xl" />
               </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {amount.trim() && Number(amount) > 0 ? t("upi.qrAmountReady") : t("upi.qrAmountHint")}
+              </p>
             </div>
 
             <div className="mb-8">
