@@ -62,7 +62,7 @@ const DonationSection = ({ onDonateClick }: DonationSectionProps) => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button variant="hero" size="xl" onClick={onDonateClick}>
+              <Button variant="hero" size="xl" onClick={() => document.getElementById('upi-donate')?.scrollIntoView({ behavior: 'smooth' })}>
                 <Heart className="w-5 h-5" />
                 {t("hero.donateNow")}
               </Button>
@@ -76,7 +76,10 @@ const DonationSection = ({ onDonateClick }: DonationSectionProps) => {
             {donationTypes.map((type, index) => (
               <div
                 key={index}
-                onClick={onDonateClick}
+                onClick={() => type.titleKey === "donate.financial"
+                  ? document.getElementById('upi-donate')?.scrollIntoView({ behavior: 'smooth' })
+                  : onDonateClick?.()
+                }
                 className="group p-4 bg-card rounded-xl border border-border hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer"
               >
                 <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">

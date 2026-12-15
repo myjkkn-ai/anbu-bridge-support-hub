@@ -2,3 +2,4 @@
 
 - Keep sign-in and create-account paths as routes backed by the shared `Login` page, so account behavior stays consistent.
 - Route cash-donation calls through the shared UPI payment section, while keeping in-kind need fulfillment as pledges, so financial and goods donations remain distinct.
+- Keep UPI recipient details and payment URI construction in `src/lib/upi.ts`, so QR codes and payment actions always use the same verified recipient.

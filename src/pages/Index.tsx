@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
@@ -12,12 +12,12 @@ import VolunteerSection from "@/components/VolunteerSection";
 import CourierSection from "@/components/CourierSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
-import DonationForm from "@/components/DonationForm";
 import Login from "@/pages/Login";
 
 const Index = () => {
-  const [isDonationFormOpen, setIsDonationFormOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+
+  const openUpiDonation = () => document.getElementById("upi-donate")?.scrollIntoView({ behavior: "smooth" });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -45,21 +45,20 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background confetti-bg">
-      <Header onDonateClick={() => setIsDonationFormOpen(true)} />
+      <Header onDonateClick={openUpiDonation} />
       <main>
-        <HeroSection onDonateClick={() => setIsDonationFormOpen(true)} />
+        <HeroSection onDonateClick={openUpiDonation} />
         <ServicesSection />
         <FacilitiesSection />
         <GallerySection />
         <NewsSection />
-        <DonationSection onDonateClick={() => setIsDonationFormOpen(true)} />
+        <DonationSection />
         <DonationScanner />
         <VolunteerSection />
         <CourierSection />
         <ContactSection />
       </main>
       <Footer />
-      <DonationForm open={isDonationFormOpen} onOpenChange={setIsDonationFormOpen} />
     </div>
   );
 };
