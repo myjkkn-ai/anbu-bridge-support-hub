@@ -14,7 +14,7 @@ import {
 import {
   Shield, LogOut, Mail, Phone, User, Calendar, MessageSquare,
   Loader2, RefreshCw, Home, Search, Filter, Truck, Package,
-  MapPin, UserPlus, Building2, AlertTriangle, Heart, Check,
+  MapPin, UserPlus, Building2, AlertTriangle, Heart, Check, Image,
   X as XIcon, ChevronDown, ChevronUp,
 } from "lucide-react";
 
@@ -42,6 +42,7 @@ interface UrgentNeed {
 }
 interface DonationRecord {
   id: string; donor_name: string; donor_phone: string; donor_email: string | null;
+  donor_address: string | null; donor_photo_path: string | null; family_photo_path: string | null; photo_consent: boolean;
   donation_type: string; amount: number | null; items_description: string | null; status: string; created_at: string;
 }
 
@@ -181,6 +182,17 @@ const AdminDashboard = () => {
   const updateDonationStatus = async (id: string, status: string) => {
     const { error } = await supabase.from("donations").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
     if (!error) { toast({ title: "நிலை புதுப்பிக்கப்பட்டது" }); fetchDonations(); }
+  };
+
+  const viewDonationPhoto = async (path: string) => {
+    const { data, error } = await supabase.storage.from("donor-documents").download(path);
+    if (error || !data) {
+      toast({ title: "படத்தைத் திறக்க முடியவில்லை", description: "மீண்டும் முயற்சிக்கவும்", variant: "destructive" });
+      return;
+    }
+    const url = URL.createObjectURL(data);
+    window.open(url, "_blank", "noopener,noreferrer");
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   const generateOtp = () => Math.floor(100000 + Math.random() * 900000).toString();
@@ -610,6 +622,15 @@ const AdminDashboard = () => {
                         </div>
                         <p className="text-xs text-muted-foreground">{d.donation_type} {d.items_description && `- ${d.items_description}`}</p>
                         {d.amount && <p className="text-sm font-medium text-primary mt-0.5">₹{d.amount}</p>}
+                        <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-muted-foreground">
+                          <span><Phone className="inline w-3 h-3 mr-1" />{d.donor_phone}</span>
+                          {d.donor_email && <span><Mail className="inline w-3 h-3 mr-1" />{d.donor_email}</span>}
+                          {d.donor_address && <span><MapPin className="inline w-3 h-3 mr-1" />{d.donor_address}</span>}
+                        </div>
+                        <div className="flex flex-wrap gap-2 mt-3">
+                          {d.donor_photo_path && <Button type="button" variant="outline" size="sm" className="h-8 text-xs" onClick={() => viewDonationPhoto(d.donor_photo_path!)}><Image className="w-3.5 h-3.5 mr-1" />நன்கொடையாளர் படம்</Button>}
+                          {d.family_photo_path && <Button type="button" variant="outline" size="sm" className="h-8 text-xs" onClick={() => viewDonationPhoto(d.family_photo_path!)}><Image className="w-3.5 h-3.5 mr-1" />குடும்பப் படம்</Button>}
+                        </div>
                       </div>
                       <span className="text-[10px] text-muted-foreground whitespace-nowrap">{formatDate(d.created_at)}</span>
                     </div>

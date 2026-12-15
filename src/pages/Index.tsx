@@ -52,7 +52,7 @@ const Index = () => {
         <FacilitiesSection />
         <GallerySection />
         <NewsSection />
-        <DonationSection />
+        <DonationSection onDonateClick={openUpiDonation} />
         <DonationScanner />
         <VolunteerSection />
         <CourierSection />

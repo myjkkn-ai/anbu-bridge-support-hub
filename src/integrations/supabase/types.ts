@@ -138,15 +138,19 @@ export type Database = {
           amount: number | null
           created_at: string
           donation_type: string
+          donor_address: string | null
           donor_email: string | null
           donor_name: string
           donor_phone: string
+          donor_photo_path: string | null
           donor_user_id: string | null
+          family_photo_path: string | null
           id: string
           items_description: string | null
           need_id: string | null
           notes: string | null
           orphanage_id: string | null
+          photo_consent: boolean
           status: string
           updated_at: string
         }
@@ -155,15 +159,19 @@ export type Database = {
           amount?: number | null
           created_at?: string
           donation_type: string
+          donor_address?: string | null
           donor_email?: string | null
           donor_name: string
           donor_phone: string
+          donor_photo_path?: string | null
           donor_user_id?: string | null
+          family_photo_path?: string | null
           id?: string
           items_description?: string | null
           need_id?: string | null
           notes?: string | null
           orphanage_id?: string | null
+          photo_consent?: boolean
           status?: string
           updated_at?: string
         }
@@ -171,15 +179,19 @@ export type Database = {
           amount?: number | null
           created_at?: string
           donation_type?: string
+          donor_address?: string | null
           donor_email?: string | null
           donor_name?: string
           donor_phone?: string
+          donor_photo_path?: string | null
           donor_user_id?: string | null
+          family_photo_path?: string | null
           id?: string
           items_description?: string | null
           need_id?: string | null
           notes?: string | null
           orphanage_id?: string | null
+          photo_consent?: boolean
           status?: string
           updated_at?: string
         }
