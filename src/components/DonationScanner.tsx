@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { QrCode, IndianRupee, Copy, Check, Smartphone, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
-import QRCode from "qrcode";
 import { createUpiPaymentUrl, UPI_RECIPIENT_ID } from "@/lib/upi";
+import verifiedKotakUpiQr from "@/assets/verified-kotak-upi-qr.png.asset.json";
 
 const predefinedAmounts = [100, 500, 1000, 2500, 5000, 10000];
 
@@ -13,9 +13,7 @@ const DonationScanner = () => {
   const { t } = useLanguage();
   const [amount, setAmount] = useState<string>("");
   const [copied, setCopied] = useState(false);
-  const [qrCode, setQrCode] = useState("");
-
-  const recipientMobileNumber = "9597810571";
+  const recipientMobileNumber = "9655604795";
 
   const copyUpiId = () => {
     navigator.clipboard.writeText(UPI_RECIPIENT_ID);
@@ -23,12 +21,6 @@ const DonationScanner = () => {
     toast({ title: t("upi.copied"), description: t("upi.copiedDesc") });
     setTimeout(() => setCopied(false), 2000);
   };
-
-  useEffect(() => {
-    QRCode.toDataURL(createUpiPaymentUrl(amount), { width: 320, margin: 1 })
-      .then(setQrCode)
-      .catch(() => setQrCode(""));
-  }, [amount]);
 
   const openUPIApp = () => {
     if (!amount || Number(amount) <= 0) {
@@ -57,13 +49,7 @@ const DonationScanner = () => {
           <div className="bg-card rounded-2xl border border-border p-6 md:p-8 shadow-card">
             <div className="text-center mb-8">
               <div className="inline-block p-4 bg-background rounded-2xl border border-border shadow-soft">
-                {qrCode ? (
-                  <img src={qrCode} alt={t("upi.qrAlt")} className="w-48 h-48 rounded-xl" />
-                ) : (
-                  <div className="w-48 h-48 bg-muted rounded-xl flex items-center justify-center">
-                    <QrCode className="w-16 h-16 text-muted-foreground" />
-                  </div>
-                )}
+                <img src={verifiedKotakUpiQr.url} alt={t("upi.qrAlt")} className="w-48 h-48 rounded-xl" />
               </div>
             </div>
 

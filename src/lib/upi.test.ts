@@ -6,7 +6,7 @@ describe("createUpiPaymentUrl", () => {
     const paymentUrl = new URL(createUpiPaymentUrl("500"));
 
     expect(paymentUrl.protocol).toBe("upi:");
-    expect(paymentUrl.searchParams.get("pa")).toBe("4795@kotakbank");
+    expect(paymentUrl.searchParams.get("pa")).toBe("9655604795@kotakbank");
     expect(paymentUrl.searchParams.get("am")).toBe("500");
     expect(paymentUrl.searchParams.get("cu")).toBe("INR");
   });
