@@ -1,22 +1,23 @@
 import { Building2, Utensils, Droplets, Wifi, Car, Shield, Bed, BookOpen, Dumbbell, Trees, Tv, Shirt } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Link } from "react-router-dom";
 
 const FacilitiesSection = () => {
   const { t } = useLanguage();
 
   const facilities = [
-    { icon: Building2, titleKey: "facilities.building", descKey: "facilities.building.desc" },
-    { icon: Bed, titleKey: "facilities.bedrooms", descKey: "facilities.bedrooms.desc" },
-    { icon: Utensils, titleKey: "facilities.kitchen", descKey: "facilities.kitchen.desc" },
-    { icon: BookOpen, titleKey: "facilities.library", descKey: "facilities.library.desc" },
-    { icon: Dumbbell, titleKey: "facilities.playground", descKey: "facilities.playground.desc" },
-    { icon: Trees, titleKey: "facilities.garden", descKey: "facilities.garden.desc" },
-    { icon: Droplets, titleKey: "facilities.water", descKey: "facilities.water.desc" },
-    { icon: Wifi, titleKey: "facilities.internet", descKey: "facilities.internet.desc" },
-    { icon: Tv, titleKey: "facilities.entertainment", descKey: "facilities.entertainment.desc" },
-    { icon: Shield, titleKey: "facilities.security", descKey: "facilities.security.desc" },
-    { icon: Car, titleKey: "facilities.transport", descKey: "facilities.transport.desc" },
-    { icon: Shirt, titleKey: "facilities.uniform", descKey: "facilities.uniform.desc" },
+    { icon: Building2, titleKey: "facilities.building", descKey: "facilities.building.desc", slug: "commercial-building" },
+    { icon: Bed, titleKey: "facilities.bedrooms", descKey: "facilities.bedrooms.desc", slug: "dormitory-rooms" },
+    { icon: Utensils, titleKey: "facilities.kitchen", descKey: "facilities.kitchen.desc", slug: "kitchen-dining-hall" },
+    { icon: BookOpen, titleKey: "facilities.library", descKey: "facilities.library.desc", slug: "library-study-room" },
+    { icon: Dumbbell, titleKey: "facilities.playground", descKey: "facilities.playground.desc", slug: "playground-gymnasium" },
+    { icon: Trees, titleKey: "facilities.garden", descKey: "facilities.garden.desc", slug: "garden-greenery" },
+    { icon: Droplets, titleKey: "facilities.water", descKey: "facilities.water.desc", slug: "clean-drinking-water" },
+    { icon: Wifi, titleKey: "facilities.internet", descKey: "facilities.internet.desc", slug: "internet-facility" },
+    { icon: Tv, titleKey: "facilities.entertainment", descKey: "facilities.entertainment.desc", slug: "entertainment" },
+    { icon: Shield, titleKey: "facilities.security", descKey: "facilities.security.desc", slug: "security" },
+    { icon: Car, titleKey: "facilities.transport", descKey: "facilities.transport.desc", slug: "transportation" },
+    { icon: Shirt, titleKey: "facilities.uniform", descKey: "facilities.uniform.desc", slug: "uniform-clothing" },
   ];
 
   return (
@@ -34,14 +35,19 @@ const FacilitiesSection = () => {
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {facilities.map((facility, index) => (
-            <div key={index} className="group p-5 bg-card rounded-xl border border-border hover:shadow-soft hover:border-primary/30 transition-all duration-300">
+          {facilities.map((facility) => (
+            <Link
+              key={facility.slug}
+              to={`/facilities/${facility.slug}`}
+              aria-label={`View details for ${t(facility.titleKey)}`}
+              className="group block p-5 bg-card rounded-xl border border-border hover:shadow-soft hover:border-primary/30 transition-all duration-300"
+            >
               <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <facility.icon className="w-6 h-6" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">{t(facility.titleKey)}</h3>
               <p className="text-sm text-muted-foreground">{t(facility.descKey)}</p>
-            </div>
+            </Link>
           ))}
         </div>
 

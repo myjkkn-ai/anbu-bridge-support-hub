@@ -11,6 +11,7 @@ import ResetPassword from "./pages/ResetPassword";
 import AdminDashboard from "./pages/AdminDashboard";
 import DonorDashboard from "./pages/DonorDashboard";
 import NeedsBoard from "./pages/NeedsBoard";
+import FacilityDetail from "./pages/FacilityDetail";
 import ChildrensDayEvent from "./pages/ChildrensDayEvent";
 import PongalEvent from "./pages/PongalEvent";
 import RepublicDayEvent from "./pages/RepublicDayEvent";
@@ -39,6 +40,7 @@ const App = () => (
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/donor-dashboard" element={<DonorDashboard />} />
             <Route path="/needs" element={<NeedsBoard />} />
+            <Route path="/facilities/:facilityId" element={<FacilityDetail />} />
             <Route path="/chat" element={<AIChat />} />
             <Route path="/chat/:threadId" element={<AIChat />} />
             <Route path="/events/childrens-day" element={<ChildrensDayEvent />} />
