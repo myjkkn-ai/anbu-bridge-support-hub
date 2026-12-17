@@ -464,6 +464,34 @@ export type Database = {
         }
         Relationships: []
       }
+      visitor_feedback: {
+        Row: {
+          created_at: string
+          email: string | null
+          feedback: string
+          id: string
+          name: string | null
+          rating: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          feedback: string
+          id?: string
+          name?: string | null
+          rating: number
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          feedback?: string
+          id?: string
+          name?: string | null
+          rating?: number
+        }
+        Relationships: []
+      }
       volunteer_registrations: {
         Row: {
           address: string | null

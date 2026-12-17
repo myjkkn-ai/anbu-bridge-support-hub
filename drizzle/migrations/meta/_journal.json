@@ -36,6 +36,20 @@
       "when": 1797490080694,
       "tag": "0004_secure_donation_records",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797491860266,
+      "tag": "0005_create_visitor_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797491888772,
+      "tag": "0006_optimize_visitor_feedback_access",
+      "breakpoints": true
     }
   ]
 }

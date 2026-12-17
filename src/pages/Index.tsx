@@ -9,6 +9,7 @@ import DonationScanner from "@/components/DonationScanner";
 import VolunteerSection from "@/components/VolunteerSection";
 import CourierSection from "@/components/CourierSection";
 import ContactSection from "@/components/ContactSection";
+import FeedbackSection from "@/components/FeedbackSection";
 import Footer from "@/components/Footer";
 
 const Index = () => {
@@ -27,6 +28,7 @@ const Index = () => {
         <DonationScanner />
         <VolunteerSection />
         <CourierSection />
+        <FeedbackSection />
         <ContactSection />
       </main>
       <Footer />

@@ -15,11 +15,14 @@ import {
   Shield, LogOut, Mail, Phone, User, Calendar, MessageSquare,
   Loader2, RefreshCw, Home, Search, Filter, Truck, Package,
   MapPin, UserPlus, Building2, AlertTriangle, Heart, Check, Image,
-  X as XIcon, ChevronDown, ChevronUp, Bell, CheckCheck,
+  X as XIcon, ChevronDown, ChevronUp, Bell, CheckCheck, MessageCircleHeart, Star,
 } from "lucide-react";
 
 interface ContactMessage {
   id: string; name: string; phone: string; email: string | null; message: string; created_at: string;
+}
+interface VisitorFeedback {
+  id: string; name: string | null; email: string | null; rating: number; feedback: string; created_at: string;
 }
 interface VolunteerRegistration {
   id: string; name: string; phone: string; email: string | null; role: string; message: string | null; created_at: string;
@@ -60,12 +63,13 @@ const statusColors: Record<string, string> = {
   delivered: "bg-green-100 text-green-800",
 };
 
-type TabKey = "notifications" | "messages" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
+type TabKey = "notifications" | "messages" | "feedback" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [messages, setMessages] = useState<ContactMessage[]>([]);
+  const [feedbackEntries, setFeedbackEntries] = useState<VisitorFeedback[]>([]);
   const [volunteers, setVolunteers] = useState<VolunteerRegistration[]>([]);
   const [courierRequests, setCourierRequests] = useState<CourierRequest[]>([]);
   const [deliveryPartners, setDeliveryPartners] = useState<DeliveryPartner[]>([]);
@@ -79,6 +83,7 @@ const AdminDashboard = () => {
   const [showTabMenu, setShowTabMenu] = useState(false);
 
   const [messageSearch, setMessageSearch] = useState("");
+  const [feedbackSearch, setFeedbackSearch] = useState("");
   const [volunteerSearch, setVolunteerSearch] = useState("");
   const [courierSearch, setCourierSearch] = useState("");
   const [volunteerRoleFilter, setVolunteerRoleFilter] = useState("all");
@@ -98,6 +103,10 @@ const AdminDashboard = () => {
   const filteredMessages = messages.filter((m) => {
     const s = messageSearch.toLowerCase();
     return (m.name.toLowerCase().includes(s) || m.phone.includes(s) || m.email?.toLowerCase().includes(s) || m.message.toLowerCase().includes(s)) && filterByDate(m.created_at);
+  });
+  const filteredFeedback = feedbackEntries.filter((entry) => {
+    const s = feedbackSearch.toLowerCase();
+    return (entry.name?.toLowerCase().includes(s) || entry.email?.toLowerCase().includes(s) || entry.feedback.toLowerCase().includes(s)) && filterByDate(entry.created_at);
   });
   const filteredVolunteers = volunteers.filter((v) => {
     const s = volunteerSearch.toLowerCase();
@@ -131,7 +140,7 @@ const AdminDashboard = () => {
   };
 
   const fetchAll = () => {
-    fetchNotifications(); fetchMessages(); fetchVolunteers(); fetchCouriers(); fetchPartners(); fetchOrphanages(); fetchNeeds(); fetchDonations();
+    fetchNotifications(); fetchMessages(); fetchFeedback(); fetchVolunteers(); fetchCouriers(); fetchPartners(); fetchOrphanages(); fetchNeeds(); fetchDonations();
   };
 
   const fetchNotifications = async () => {
@@ -144,6 +153,10 @@ const AdminDashboard = () => {
     const { data, error } = await supabase.from("contact_messages").select("*").order("created_at", { ascending: false });
     if (!error) setMessages(data || []);
     setIsLoading(false);
+  };
+  const fetchFeedback = async () => {
+    const { data } = await supabase.from("visitor_feedback").select("*").order("created_at", { ascending: false });
+    setFeedbackEntries(data || []);
   };
   const fetchVolunteers = async () => {
     const { data } = await supabase.from("volunteer_registrations").select("*").order("created_at", { ascending: false });
@@ -235,6 +248,7 @@ const AdminDashboard = () => {
   const tabs = [
     { key: "notifications" as TabKey, icon: Bell, label: "அறிவிப்புகள்", count: unreadNotificationCount },
     { key: "messages" as TabKey, icon: MessageSquare, label: "செய்திகள்", count: messages.length },
+    { key: "feedback" as TabKey, icon: MessageCircleHeart, label: "கருத்துகள்", count: feedbackEntries.length },
     { key: "volunteers" as TabKey, icon: User, label: "தன்னார்வலர்கள்", count: volunteers.length },
     { key: "couriers" as TabKey, icon: Truck, label: "கூரியர்கள்", count: courierRequests.length },
     { key: "partners" as TabKey, icon: UserPlus, label: "பார்ட்னர்", count: deliveryPartners.length },
@@ -284,6 +298,7 @@ const AdminDashboard = () => {
           {[
             { icon: Bell, count: unreadNotificationCount, label: "புதிய அறிவிப்புகள்", color: "text-destructive" },
             { icon: MessageSquare, count: messages.length, label: "செய்திகள்", color: "text-primary" },
+            { icon: MessageCircleHeart, count: feedbackEntries.length, label: "கருத்துகள்", color: "text-accent" },
             { icon: User, count: volunteers.length, label: "தன்னார்வலர்கள்", color: "text-secondary" },
             { icon: Truck, count: courierRequests.length, label: "கூரியர்கள்", color: "text-accent" },
             { icon: Heart, count: donationRecords.length, label: "தானங்கள்", color: "text-primary" },
@@ -431,6 +446,55 @@ const AdminDashboard = () => {
                       {msg.email && <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{msg.email}</span>}
                     </div>
                     <p className="text-foreground text-sm bg-muted/50 rounded-lg p-2.5">{msg.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "feedback" && (
+          <div className="bg-card rounded-xl sm:rounded-2xl border border-border overflow-hidden">
+            <div className="p-3 sm:p-4 border-b border-border space-y-3">
+              <div>
+                <h2 className="font-semibold text-foreground text-sm sm:text-base">பார்வையாளர் கருத்துகள்</h2>
+                <p className="mt-1 text-xs text-muted-foreground">புதிய கருத்துகள் முதலில் காட்டப்படும்.</p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input placeholder="பெயர், மின்னஞ்சல் அல்லது கருத்து..." value={feedbackSearch} onChange={(e) => setFeedbackSearch(e.target.value)} className="pl-10 h-10" />
+                </div>
+                <Select value={dateFilter} onValueChange={setDateFilter}>
+                  <SelectTrigger className="w-full sm:w-[160px] h-10"><Filter className="w-4 h-4 mr-2" /><SelectValue placeholder="தேதி" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">அனைத்தும்</SelectItem>
+                    <SelectItem value="today">இன்று</SelectItem>
+                    <SelectItem value="week">7 நாட்கள்</SelectItem>
+                    <SelectItem value="month">30 நாட்கள்</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {filteredFeedback.length === 0 ? (
+              <div className="p-8 text-center"><MessageCircleHeart className="w-10 h-10 text-muted-foreground/50 mx-auto mb-2" /><p className="text-sm text-muted-foreground">கருத்துகள் இல்லை</p></div>
+            ) : (
+              <div className="divide-y divide-border">
+                {filteredFeedback.map((entry) => (
+                  <div key={entry.id} className="p-3 sm:p-4 hover:bg-muted/30 transition-colors">
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground text-sm truncate">{entry.name || "பெயரில்லா பார்வையாளர்"}</p>
+                        {entry.email && <p className="mt-0.5 text-xs text-muted-foreground flex items-center gap-1"><Mail className="w-3 h-3" />{entry.email}</p>}
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="flex justify-end gap-0.5 text-primary" aria-label={`${entry.rating} நட்சத்திர மதிப்பீடு`}>
+                          {Array.from({ length: 5 }, (_, index) => <Star key={index} className={`w-3.5 h-3.5 ${index < entry.rating ? "fill-primary" : "text-muted-foreground/30"}`} />)}
+                        </div>
+                        <span className="mt-1 block text-[10px] sm:text-xs text-muted-foreground whitespace-nowrap">{formatDate(entry.created_at)}</span>
+                      </div>
+                    </div>
+                    <p className="text-foreground text-sm bg-muted/50 rounded-lg p-2.5 whitespace-pre-wrap">{entry.feedback}</p>
                   </div>
                 ))}
               </div>
