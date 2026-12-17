@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Language = "ta" | "en" | "hi";
 
@@ -580,6 +580,100 @@ const translations: Translations = {
   "needs.cat.toys": { ta: "பொம்மைகள்", en: "Toys", hi: "खिलौने" },
   "needs.cat.education": { ta: "கல்வி", en: "Education", hi: "शिक्षा" },
   "needs.cat.other": { ta: "மற்றவை", en: "Other", hi: "अन्य" },
+
+  // Shared search
+  "search.open": { ta: "தேடு", en: "Search", hi: "खोजें" },
+  "search.title": { ta: "செயலியில் தேடுங்கள்", en: "Search the app", hi: "ऐप में खोजें" },
+  "search.subtitle": { ta: "பக்கங்கள், சேவைகள், நன்கொடை வகைகள் மற்றும் நிகழ்வுகள்", en: "Pages, services, donation types, and events", hi: "पेज, सेवाएं, दान के प्रकार और कार्यक्रम" },
+  "search.placeholder": { ta: "எதைத் தேட விரும்புகிறீர்கள்?", en: "What would you like to find?", hi: "आप क्या खोजना चाहते हैं?" },
+  "search.all": { ta: "அனைத்தும்", en: "All", hi: "सभी" },
+  "search.pages": { ta: "பக்கங்கள்", en: "Pages", hi: "पेज" },
+  "search.services": { ta: "சேவைகள்", en: "Services", hi: "सेवाएं" },
+  "search.donations": { ta: "நன்கொடை", en: "Donations", hi: "दान" },
+  "search.events": { ta: "நிகழ்வுகள்", en: "Events", hi: "कार्यक्रम" },
+  "search.empty": { ta: "உங்கள் தேடலுக்கு முடிவுகள் இல்லை.", en: "No results match your search.", hi: "आपकी खोज के लिए कोई परिणाम नहीं मिला।" },
+  "search.results": { ta: "அனைத்து முடிவுகள்", en: "All results", hi: "सभी परिणाम" },
+  "search.homeDesc": { ta: "Helping Hearts முகப்புப் பக்கம்", en: "Helping Hearts homepage", hi: "Helping Hearts होम पेज" },
+  "search.servicesDesc": { ta: "கல்வி, சுகாதாரம், உணவு மற்றும் பாதுகாப்பு", en: "Education, healthcare, food, and protection", hi: "शिक्षा, स्वास्थ्य सेवा, भोजन और सुरक्षा" },
+  "search.facilitiesDesc": { ta: "இல்ல வசதிகள் மற்றும் குழந்தைகளுக்கான சூழல்", en: "Home facilities and a caring environment for children", hi: "घर की सुविधाएं और बच्चों के लिए देखभाल का वातावरण" },
+  "search.galleryDesc": { ta: "இல்லத்தின் படங்கள் மற்றும் நினைவுகள்", en: "Photos and memories from the home", hi: "घर की तस्वीरें और यादें" },
+  "search.newsDesc": { ta: "செய்திகள் மற்றும் நிகழ்வு அறிவிப்புகள்", en: "News and event updates", hi: "समाचार और कार्यक्रम की जानकारी" },
+  "search.needs": { ta: "அவசரத் தேவைகள்", en: "Urgent Needs", hi: "तत्काल ज़रूरतें" },
+  "search.needsDesc": { ta: "தேவைப்படும் பொருட்களைத் தேடி நிறைவேற்றுங்கள்", en: "Find and fulfil needed items", hi: "ज़रूरी वस्तुएं खोजें और पूरी करें" },
+  "search.donateDesc": { ta: "பணம், புத்தகங்கள், உடைகள், மருத்துவம், பொம்மைகள், உணவு", en: "Money, books, clothes, medical care, toys, and food", hi: "धन, किताबें, कपड़े, चिकित्सा, खिलौने और भोजन" },
+  "search.upi": { ta: "UPI நன்கொடை", en: "UPI Donation", hi: "UPI दान" },
+  "search.upiDesc": { ta: "UPI செயலி அல்லது QR மூலம் நன்கொடை அளியுங்கள்", en: "Donate using a UPI app or QR code", hi: "UPI ऐप या QR कोड से दान करें" },
+  "search.volunteer": { ta: "தன்னார்வலர்", en: "Volunteer", hi: "स्वयंसेवक" },
+  "search.volunteerDesc": { ta: "உங்கள் நேரத்தையும் திறமையையும் பகிருங்கள்", en: "Share your time and skills", hi: "अपना समय और कौशल साझा करें" },
+  "search.courierDesc": { ta: "பொருட்களை அனுப்பவும் கூரியரைப் பின்தொடரவும்", en: "Send items and track a courier", hi: "वस्तुएं भेजें और कूरियर ट्रैक करें" },
+  "search.feedback": { ta: "பார்வையாளர் கருத்து", en: "Visitor Feedback", hi: "आगंतुक प्रतिक्रिया" },
+  "search.feedbackDesc": { ta: "உங்கள் மதிப்பீடு மற்றும் கருத்தைப் பகிருங்கள்", en: "Share your rating and feedback", hi: "अपनी रेटिंग और प्रतिक्रिया साझा करें" },
+  "search.contactDesc": { ta: "தொலைபேசி, மின்னஞ்சல், முகவரி மற்றும் செய்தி", en: "Phone, email, address, and messages", hi: "फ़ोन, ईमेल, पता और संदेश" },
+  "search.ai": { ta: "AI உதவி", en: "AI Help", hi: "AI सहायता" },
+  "search.aiDesc": { ta: "குரலிலும் எழுத்திலும் உதவி பெறுங்கள்", en: "Get help by voice or text", hi: "आवाज़ या टेक्स्ट से सहायता पाएं" },
+  "search.childrensDay": { ta: "குழந்தைகள் தினம்", en: "Children's Day", hi: "बाल दिवस" },
+  "search.pongal": { ta: "பொங்கல் விழா", en: "Pongal Festival", hi: "पोंगल उत्सव" },
+  "search.republicDay": { ta: "குடியரசு தினம்", en: "Republic Day", hi: "गणतंत्र दिवस" },
+  "search.blackThunder": { ta: "பிளாக் தண்டர் பயணம்", en: "Black Thunder Trip", hi: "ब्लैक थंडर यात्रा" },
+  "search.annualDay": { ta: "ஆண்டு விழா", en: "Annual Day", hi: "वार्षिक दिवस" },
+  "search.sportsDay": { ta: "விளையாட்டு தினம்", en: "Sports Day", hi: "खेल दिवस" },
+  "search.loginDesc": { ta: "கணக்கில் உள்நுழையுங்கள் அல்லது புதிய கணக்கை உருவாக்குங்கள்", en: "Sign in or create an account", hi: "साइन इन करें या खाता बनाएं" },
+
+  // Visitor feedback
+  "feedback.badge": { ta: "உங்கள் கருத்து", en: "Your Feedback", hi: "आपकी प्रतिक्रिया" },
+  "feedback.title": { ta: "எங்களை மேம்படுத்த உதவுங்கள்", en: "Help us improve", hi: "हमें बेहतर बनाने में मदद करें" },
+  "feedback.subtitle": { ta: "உங்கள் அனுபவம் மற்றும் ஆலோசனையை பகிருங்கள். உங்கள் கருத்தை நிர்வாகக் குழு பார்க்கும்.", en: "Share your experience and suggestions. Our administration team will review your feedback.", hi: "अपना अनुभव और सुझाव साझा करें। हमारी प्रशासन टीम आपकी प्रतिक्रिया देखेगी।" },
+  "feedback.name": { ta: "பெயர்", en: "Name", hi: "नाम" },
+  "feedback.optional": { ta: "(விருப்பம்)", en: "(optional)", hi: "(वैकल्पिक)" },
+  "feedback.namePlaceholder": { ta: "உங்கள் பெயர்", en: "Your name", hi: "आपका नाम" },
+  "feedback.email": { ta: "மின்னஞ்சல்", en: "Email", hi: "ईमेल" },
+  "feedback.rating": { ta: "உங்கள் மதிப்பீடு", en: "Your rating", hi: "आपकी रेटिंग" },
+  "feedback.stars": { ta: "நட்சத்திரங்கள்", en: "stars", hi: "सितारे" },
+  "feedback.message": { ta: "உங்கள் கருத்து", en: "Your feedback", hi: "आपकी प्रतिक्रिया" },
+  "feedback.messagePlaceholder": { ta: "உங்கள் கருத்தை இங்கே எழுதுங்கள்...", en: "Write your feedback here...", hi: "अपनी प्रतिक्रिया यहां लिखें..." },
+  "feedback.submit": { ta: "கருத்தை அனுப்புங்கள்", en: "Send Feedback", hi: "प्रतिक्रिया भेजें" },
+  "feedback.submitting": { ta: "அனுப்பப்படுகிறது...", en: "Sending...", hi: "भेजा जा रहा है..." },
+  "feedback.invalidTitle": { ta: "கருத்தைச் சமர்ப்பிக்க முடியவில்லை", en: "Could not submit feedback", hi: "प्रतिक्रिया जमा नहीं हो सकी" },
+  "feedback.invalidEmail": { ta: "சரியான மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்.", en: "Enter a valid email address.", hi: "मान्य ईमेल पता दर्ज करें।" },
+  "feedback.chooseRating": { ta: "ஒரு மதிப்பீட்டைத் தேர்ந்தெடுக்கவும்.", en: "Choose a rating.", hi: "एक रेटिंग चुनें।" },
+  "feedback.minLength": { ta: "குறைந்தது 10 எழுத்துகள் எழுதுங்கள்.", en: "Write at least 10 characters.", hi: "कम से कम 10 अक्षर लिखें।" },
+  "feedback.maxLength": { ta: "கருத்து 1500 எழுத்துகளுக்குள் இருக்க வேண்டும்.", en: "Feedback must be within 1500 characters.", hi: "प्रतिक्रिया 1500 अक्षरों के भीतर होनी चाहिए।" },
+  "feedback.successTitle": { ta: "நன்றி!", en: "Thank you!", hi: "धन्यवाद!" },
+  "feedback.successDesc": { ta: "உங்கள் கருத்து பாதுகாப்பாகப் பதிவு செய்யப்பட்டது.", en: "Your feedback has been recorded securely.", hi: "आपकी प्रतिक्रिया सुरक्षित रूप से दर्ज कर ली गई है।" },
+  "feedback.retry": { ta: "சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.", en: "Please try again shortly.", hi: "कृपया थोड़ी देर बाद फिर से कोशिश करें।" },
+
+  // AI assistance
+  "ai.loginBadge": { ta: "அன்பு இல்லம் உதவி", en: "Anbu Illam Help", hi: "अंबु इल्लम सहायता" },
+  "ai.loginTitle": { ta: "எப்படி உதவலாம்?", en: "How can we help?", hi: "हम कैसे मदद कर सकते हैं?" },
+  "ai.loginDesc": { ta: "நன்கொடை, தன்னார்வ சேவை, தேவைகள் மற்றும் தொடர்பு பற்றி கேளுங்கள். உங்கள் உரையாடல்களைச் சேமிக்க உள்நுழையவும்.", en: "Ask about donations, volunteering, needs, or contact details. Sign in to save your conversations.", hi: "दान, स्वयंसेवा, ज़रूरतों या संपर्क जानकारी के बारे में पूछें। अपनी बातचीत सहेजने के लिए साइन इन करें।" },
+  "ai.startLogin": { ta: "உள்நுழைந்து AI chat-ஐத் தொடங்குங்கள்", en: "Sign in to start AI chat", hi: "AI चैट शुरू करने के लिए साइन इन करें" },
+  "ai.backHome": { ta: "முகப்புக்குத் திரும்பு", en: "Back to home", hi: "होम पर वापस जाएं" },
+  "ai.assistant": { ta: "AI உதவி", en: "AI Help", hi: "AI सहायता" },
+  "ai.newConversation": { ta: "புதிய உரையாடல்", en: "New conversation", hi: "नई बातचीत" },
+  "ai.newShort": { ta: "புதியது", en: "New", hi: "नया" },
+  "ai.home": { ta: "முகப்பு", en: "Home", hi: "होम" },
+  "ai.askAboutHome": { ta: "அன்பு இல்லம் பற்றி கேளுங்கள்", en: "Ask about Anbu Illam", hi: "अंबु इल्लम के बारे में पूछें" },
+  "ai.opening": { ta: "உரையாடலைத் திறக்கிறது…", en: "Opening conversation…", hi: "बातचीत खोली जा रही है…" },
+  "ai.notFoundTitle": { ta: "இந்த உரையாடல் கிடைக்கவில்லை", en: "This conversation is not available", hi: "यह बातचीत उपलब्ध नहीं है" },
+  "ai.notFoundDesc": { ta: "புதிய உரையாடலைத் தொடங்குங்கள்.", en: "Start a new conversation.", hi: "नई बातचीत शुरू करें।" },
+  "ai.welcome": { ta: "வணக்கம்! நான் அன்பு இல்லம் உதவியாளர்.", en: "Hello! I am the Anbu Illam assistant.", hi: "नमस्ते! मैं अंबु इल्लम सहायक हूँ।" },
+  "ai.welcomeDesc": { ta: "நன்கொடை, தன்னார்வ சேவை, அவசரத் தேவைகள் அல்லது தொடர்பு குறித்து கேளுங்கள்.", en: "Ask about donations, volunteering, urgent needs, or contacting us.", hi: "दान, स्वयंसेवा, तत्काल ज़रूरतों या हमसे संपर्क करने के बारे में पूछें।" },
+  "ai.preparing": { ta: "பதிலைத் தயாரிக்கிறேன்…", en: "Preparing a response…", hi: "उत्तर तैयार किया जा रहा है…" },
+  "ai.composerLabel": { ta: "AI உதவியாளருக்கு ஒரு செய்தி எழுதுங்கள்", en: "Write a message to the AI assistant", hi: "AI सहायक को संदेश लिखें" },
+  "ai.composerPlaceholder": { ta: "அன்பு இல்லம் பற்றி கேளுங்கள்…", en: "Ask about Anbu Illam…", hi: "अंबु इल्लम के बारे में पूछें…" },
+  "ai.stopRecording": { ta: "குரல் பதிவு நிறுத்து", en: "Stop voice recording", hi: "वॉइस रिकॉर्डिंग रोकें" },
+  "ai.speak": { ta: "குரலில் பேசுங்கள்", en: "Speak by voice", hi: "आवाज़ से बोलें" },
+  "ai.voiceUnavailable": { ta: "இந்த உலாவியில் குரல் உள்ளீடு கிடைக்கவில்லை", en: "Voice input is unavailable in this browser", hi: "इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है" },
+  "ai.stopReplies": { ta: "குரல் பதில்களை நிறுத்து", en: "Turn off voice replies", hi: "वॉइस उत्तर बंद करें" },
+  "ai.enableReplies": { ta: "குரல் பதில்களை இயக்கு", en: "Turn on voice replies", hi: "वॉइस उत्तर चालू करें" },
+  "ai.listening": { ta: "கேட்கிறேன்…", en: "Listening…", hi: "सुन रहा हूँ…" },
+  "ai.speaking": { ta: "பதில் பேசுகிறது…", en: "Speaking reply…", hi: "उत्तर बोला जा रहा है…" },
+  "ai.send": { ta: "அனுப்பு", en: "Send", hi: "भेजें" },
+  "ai.voiceHint": { ta: "மைக்ரோஃபோன் பொத்தானைத் தட்டி பேசலாம். குரல் பதில் பொத்தானால் AI பதிலை கேட்கலாம்.", en: "Tap the microphone to speak. Turn on voice replies to hear the AI response.", hi: "बोलने के लिए माइक्रोफ़ोन दबाएं। AI का उत्तर सुनने के लिए वॉइस उत्तर चालू करें।" },
+  "ai.errorNew": { ta: "புதிய உரையாடலைத் தொடங்க முடியவில்லை", en: "Could not start a new conversation", hi: "नई बातचीत शुरू नहीं हो सकी" },
+  "ai.errorSave": { ta: "உங்கள் செய்தியைச் சேமிக்க முடியவில்லை", en: "Could not save your message", hi: "आपका संदेश सहेजा नहीं जा सका" },
+  "ai.errorReply": { ta: "AI பதில் கிடைக்கவில்லை", en: "AI response is unavailable", hi: "AI उत्तर उपलब्ध नहीं है" },
+  "ai.retry": { ta: "சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.", en: "Please try again shortly.", hi: "कृपया थोड़ी देर बाद फिर से कोशिश करें।" },
 };
 
 interface LanguageContextType {
@@ -591,11 +685,20 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguage] = useState<Language>("ta");
+  const [language, setLanguageState] = useState<Language>(() => {
+    const savedLanguage = localStorage.getItem("anbu-language");
+    return savedLanguage === "en" || savedLanguage === "hi" || savedLanguage === "ta" ? savedLanguage : "ta";
+  });
 
-  const t = (key: string): string => {
+  useEffect(() => {
+    localStorage.setItem("anbu-language", language);
+    document.documentElement.lang = language === "ta" ? "ta" : language === "hi" ? "hi" : "en";
+  }, [language]);
+
+  const setLanguage = useCallback((nextLanguage: Language) => setLanguageState(nextLanguage), []);
+  const t = useCallback((key: string): string => {
     return translations[key]?.[language] || translations[key]?.["ta"] || key;
-  };
+  }, [language]);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>

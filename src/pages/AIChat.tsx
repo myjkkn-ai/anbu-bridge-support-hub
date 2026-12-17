@@ -20,6 +20,7 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { useVoiceConversation } from "@/hooks/use-voice-conversation";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type ChatThread = {
   id: string;
@@ -41,7 +42,7 @@ type StreamingMessage = {
 };
 
 const focusChatComposer = () => {
-  document.querySelector<HTMLTextAreaElement>("textarea[aria-label='AI உதவியாளருக்கு ஒரு செய்தி எழுதுங்கள்']")?.focus();
+  document.querySelector<HTMLTextAreaElement>("textarea[data-ai-composer]")?.focus();
 };
 
 const fetchThreads = async (): Promise<ChatThread[]> => {
@@ -68,6 +69,7 @@ const AIChat = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { language, t } = useLanguage();
   const [userId, setUserId] = useState<string | null>(null);
   const [streaming, setStreaming] = useState<StreamingMessage | null>(null);
   const [pendingUserMessage, setPendingUserMessage] = useState<ChatMessage | null>(null);
@@ -94,10 +96,10 @@ const AIChat = () => {
 
   const createThread = useMutation({
     mutationFn: async () => {
-      if (!userId) throw new Error("உள்நுழைவு தேவைப்படுகிறது.");
+      if (!userId) throw new Error(t("needs.loginRequired"));
       const { data, error } = await supabase
         .from("ai_chat_threads")
-        .insert({ user_id: userId, title: "புதிய உரையாடல்" })
+        .insert({ user_id: userId, title: t("ai.newConversation") })
         .select("id, title, created_at, updated_at")
         .single();
       if (error) throw error;
@@ -107,7 +109,7 @@ const AIChat = () => {
       queryClient.setQueryData<ChatThread[]>(["ai-chat-threads", userId], (current = []) => [thread, ...current]);
       navigate(`/chat/${thread.id}`);
     },
-    onError: () => toast({ title: "புதிய உரையாடலைத் தொடங்க முடியவில்லை", variant: "destructive" }),
+    onError: () => toast({ title: t("ai.errorNew"), variant: "destructive" }),
   });
 
   const activeThread = useMemo(
@@ -147,7 +149,7 @@ const AIChat = () => {
     stopSpeaking,
     setVoiceRepliesEnabled,
     speak,
-  } = useVoiceConversation(handleTranscript);
+  } = useVoiceConversation(handleTranscript, language);
 
   const sendMessage = useCallback(async (text: string) => {
     const content = text.trim();
@@ -159,7 +161,7 @@ const AIChat = () => {
       .select("id, role, content, created_at")
       .single();
     if (saveError || !userMessage) {
-      toast({ title: "உங்கள் செய்தியைச் சேமிக்க முடியவில்லை", variant: "destructive" });
+      toast({ title: t("ai.errorSave"), variant: "destructive" });
       return;
     }
 
@@ -180,7 +182,7 @@ const AIChat = () => {
     setStreaming({ text: "", isLoading: true });
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) throw new Error("உள்நுழைவு காலாவதியானது.");
+      if (!session?.access_token) throw new Error(t("needs.loginRequired"));
 
       const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/anbu-ai-chat`, {
         method: "POST",
@@ -191,7 +193,7 @@ const AIChat = () => {
         },
         body: JSON.stringify({ threadId }),
       });
-      if (!response.ok || !response.body) throw new Error("AI பதில் கிடைக்கவில்லை.");
+      if (!response.ok || !response.body) throw new Error(t("ai.errorReply"));
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -212,7 +214,7 @@ const AIChat = () => {
             assistantReply += payload.delta;
             setStreaming((current) => ({ text: `${current?.text ?? ""}${payload.delta}`, isLoading: false }));
           }
-          if (payload.type === "error") throw new Error(payload.message ?? "AI பதில் கிடைக்கவில்லை.");
+          if (payload.type === "error") throw new Error(payload.message ?? t("ai.errorReply"));
           if (payload.type === "done") completed = true;
         }
         if (done) completed = true;
@@ -222,8 +224,8 @@ const AIChat = () => {
       speak(assistantReply);
     } catch (error) {
       toast({
-        title: "AI பதில் கிடைக்கவில்லை",
-        description: error instanceof Error ? error.message : "சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        title: t("ai.errorReply"),
+        description: error instanceof Error ? error.message : t("ai.retry"),
         variant: "destructive",
       });
     } finally {
@@ -232,7 +234,7 @@ const AIChat = () => {
       queryClient.invalidateQueries({ queryKey: ["ai-chat-messages", threadId] });
       focusChatComposer();
     }
-  }, [messagesQuery.data?.length, queryClient, speak, streaming, threadId, toast, userId]);
+  }, [messagesQuery.data?.length, queryClient, speak, streaming, t, threadId, toast, userId]);
 
   if (!userId) {
     return (
@@ -241,14 +243,14 @@ const AIChat = () => {
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl gradient-hero shadow-glow">
             <HeartHandshake className="h-8 w-8 text-primary-foreground" aria-hidden="true" />
           </div>
-          <p className="text-sm font-semibold text-primary">அன்பு இல்லம் உதவி</p>
-          <h1 className="mt-2 text-3xl font-bold text-foreground">எப்படி உதவலாம்?</h1>
-          <p className="mt-3 text-muted-foreground">நன்கொடை, தன்னார்வ சேவை, தேவைகள் மற்றும் தொடர்பு பற்றி கேளுங்கள். உங்கள் உரையாடல்களைச் சேமிக்க உள்நுழையவும்.</p>
+          <p className="text-sm font-semibold text-primary">{t("ai.loginBadge")}</p>
+          <h1 className="mt-2 text-3xl font-bold text-foreground">{t("ai.loginTitle")}</h1>
+          <p className="mt-3 text-muted-foreground">{t("ai.loginDesc")}</p>
           <Button className="mt-7" size="lg" onClick={() => navigate("/login")}>
             <LogIn className="h-5 w-5" />
-            உள்நுழைந்து AI chat-ஐத் தொடங்குங்கள்
+            {t("ai.startLogin")}
           </Button>
-          <Button className="mt-3" variant="ghost" onClick={() => navigate("/")}>முகப்புக்குத் திரும்பு</Button>
+          <Button className="mt-3" variant="ghost" onClick={() => navigate("/")}>{t("ai.backHome")}</Button>
         </section>
       </main>
     );
@@ -263,12 +265,12 @@ const AIChat = () => {
               <HeartHandshake className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm font-bold text-foreground">அன்பு இல்லம்</p>
-              <p className="text-xs text-muted-foreground">AI உதவி</p>
+              <p className="text-sm font-bold text-foreground">Helping Hearts</p>
+              <p className="text-xs text-muted-foreground">{t("ai.assistant")}</p>
             </div>
           </div>
-          <Button aria-label="புதிய உரையாடலை தொடங்குங்கள்" className="w-full justify-start" variant="outline" onClick={() => createThread.mutate()} disabled={createThread.isPending}>
-            <Plus className="h-4 w-4" /> புதிய உரையாடல்
+          <Button aria-label={t("ai.newConversation")} className="w-full justify-start" variant="outline" onClick={() => createThread.mutate()} disabled={createThread.isPending}>
+            <Plus className="h-4 w-4" /> {t("ai.newConversation")}
           </Button>
           <div className="mt-5 flex-1 space-y-1 overflow-y-auto">
             {threadsQuery.data?.map((thread) => (
@@ -282,7 +284,7 @@ const AIChat = () => {
               </button>
             ))}
           </div>
-          <Button className="mt-3 w-full" variant="ghost" onClick={() => navigate("/")}>முகப்பு</Button>
+          <Button className="mt-3 w-full" variant="ghost" onClick={() => navigate("/")}>{t("ai.home")}</Button>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -291,20 +293,20 @@ const AIChat = () => {
               <div className="flex min-w-0 items-center gap-3">
                 <MessageCircleHeart className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
                 <div className="min-w-0">
-                  <h1 className="truncate font-semibold text-foreground">{activeThread?.title ?? "புதிய உரையாடல்"}</h1>
-                  <p className="text-xs text-muted-foreground">அன்பு இல்லம் பற்றி கேளுங்கள்</p>
+                  <h1 className="truncate font-semibold text-foreground">{activeThread?.title ?? t("ai.newConversation")}</h1>
+                  <p className="text-xs text-muted-foreground">{t("ai.askAboutHome")}</p>
                 </div>
               </div>
               <Button asChild variant="outline" size="sm" className="shrink-0">
-                <Link to="/" aria-label="முகப்புக்குத் திரும்பு">
+                <Link to="/" aria-label={t("ai.backHome")}>
                   <House className="h-4 w-4" aria-hidden="true" />
-                  முகப்பு
+                  {t("ai.home")}
                 </Link>
               </Button>
             </div>
             <div className="mt-3 flex w-full gap-2 overflow-x-auto pb-1 md:hidden">
-              <Button aria-label="புதிய உரையாடலை தொடங்குங்கள்" className="shrink-0" variant="outline" onClick={() => createThread.mutate()} disabled={createThread.isPending}>
-                <Plus className="h-4 w-4" /> புதியது
+              <Button aria-label={t("ai.newConversation")} className="shrink-0" variant="outline" onClick={() => createThread.mutate()} disabled={createThread.isPending}>
+                <Plus className="h-4 w-4" /> {t("ai.newShort")}
               </Button>
               {threadsQuery.data?.map((thread) => (
                 <button
@@ -322,13 +324,13 @@ const AIChat = () => {
           <Conversation className="min-h-0 flex-1">
             <ConversationContent>
               {messagesQuery.isLoading ? (
-                <p className="text-sm text-muted-foreground">உரையாடலைத் திறக்கிறது…</p>
+                <p className="text-sm text-muted-foreground">{t("ai.opening")}</p>
               ) : !activeThread && threadId ? (
-                <ConversationEmptyState title="இந்த உரையாடல் கிடைக்கவில்லை" description="புதிய உரையாடலைத் தொடங்குங்கள்." />
+                <ConversationEmptyState title={t("ai.notFoundTitle")} description={t("ai.notFoundDesc")} />
               ) : displayedMessages.length === 0 && !streaming ? (
                 <ConversationEmptyState
-                  title="வணக்கம்! நான் அன்பு இல்லம் உதவியாளர்."
-                  description="நன்கொடை, தன்னார்வ சேவை, அவசரத் தேவைகள் அல்லது தொடர்பு குறித்து கேளுங்கள்."
+                  title={t("ai.welcome")}
+                  description={t("ai.welcomeDesc")}
                   icon={<HeartHandshake className="h-10 w-10 text-primary" aria-hidden="true" />}
                 />
               ) : (
@@ -343,7 +345,7 @@ const AIChat = () => {
                   {streaming && (
                     <Message from="assistant">
                       <MessageContent>
-                        {streaming.text ? <MessageResponse isAnimating>{streaming.text}</MessageResponse> : <Shimmer>பதிலைத் தயாரிக்கிறேன்…</Shimmer>}
+                        {streaming.text ? <MessageResponse isAnimating>{streaming.text}</MessageResponse> : <Shimmer>{t("ai.preparing")}</Shimmer>}
                       </MessageContent>
                     </Message>
                   )}
@@ -355,7 +357,7 @@ const AIChat = () => {
 
           <div className="border-t border-border p-4">
             <PromptInput onSubmit={({ text }) => sendMessage(text)}>
-              <PromptInputTextarea aria-label="AI உதவியாளருக்கு ஒரு செய்தி எழுதுங்கள்" placeholder="அன்பு இல்லம் பற்றி கேளுங்கள்…" value={draftMessage} onChange={(event) => setDraftMessage(event.target.value)} />
+              <PromptInputTextarea data-ai-composer aria-label={t("ai.composerLabel")} placeholder={t("ai.composerPlaceholder")} value={draftMessage} onChange={(event) => setDraftMessage(event.target.value)} />
               <PromptInputFooter className="justify-between gap-2">
                 <div className="flex items-center gap-1">
                   <Button
@@ -365,8 +367,8 @@ const AIChat = () => {
                     className="h-9 w-9"
                     onClick={isListening ? stopListening : startListening}
                     disabled={!isSupported || Boolean(streaming)}
-                    aria-label={isListening ? "குரல் பதிவு நிறுத்து" : "குரலில் பேசுங்கள்"}
-                    title={isSupported ? "குரலில் பேசுங்கள்" : "இந்த உலாவியில் குரல் உள்ளீடு கிடைக்கவில்லை"}
+                    aria-label={isListening ? t("ai.stopRecording") : t("ai.speak")}
+                    title={isSupported ? t("ai.speak") : t("ai.voiceUnavailable")}
                   >
                     {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                   </Button>
@@ -379,22 +381,22 @@ const AIChat = () => {
                       if (isSpeaking) stopSpeaking();
                       setVoiceRepliesEnabled(!voiceRepliesEnabled);
                     }}
-                    aria-label={voiceRepliesEnabled ? "குரல் பதில்களை நிறுத்து" : "குரல் பதில்களை இயக்கு"}
-                    title={voiceRepliesEnabled ? "குரல் பதில்களை நிறுத்து" : "குரல் பதில்களை இயக்கு"}
+                    aria-label={voiceRepliesEnabled ? t("ai.stopReplies") : t("ai.enableReplies")}
+                    title={voiceRepliesEnabled ? t("ai.stopReplies") : t("ai.enableReplies")}
                   >
                     {voiceRepliesEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
                   </Button>
-                  {isListening && <span className="text-xs font-medium text-destructive">கேட்கிறேன்…</span>}
-                  {isSpeaking && !isListening && <span className="text-xs text-muted-foreground">பதில் பேசுகிறது…</span>}
+                  {isListening && <span className="text-xs font-medium text-destructive">{t("ai.listening")}</span>}
+                  {isSpeaking && !isListening && <span className="text-xs text-muted-foreground">{t("ai.speaking")}</span>}
                 </div>
                 <PromptInputSubmit status={streaming ? "streaming" : "ready"} disabled={!activeThread || Boolean(streaming)}>
                   <Send className="h-4 w-4" />
-                  <span className="sr-only">அனுப்பு</span>
+                  <span className="sr-only">{t("ai.send")}</span>
                 </PromptInputSubmit>
               </PromptInputFooter>
             </PromptInput>
             {speechError && <p className="mt-2 text-xs text-destructive" role="status">{speechError}</p>}
-            <p className="mt-2 text-xs text-muted-foreground">மைக்ரோஃபோன் பொத்தானைத் தட்டி பேசலாம். குரல் பதில் பொத்தானால் AI பதிலை கேட்கலாம்.</p>
+            <p className="mt-2 text-xs text-muted-foreground">{t("ai.voiceHint")}</p>
           </div>
         </div>
       </section>
