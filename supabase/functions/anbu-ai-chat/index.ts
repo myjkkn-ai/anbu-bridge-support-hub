@@ -37,6 +37,9 @@ serve(async (req) => {
   const { data: { user }, error: userError } = await database.auth.getUser();
   if (userError || !user) return new Response(JSON.stringify({ error: "Authentication required" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!serviceKey) return new Response(JSON.stringify({ error: "AI service unavailable" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
   const { data: thread } = await database
     .from("ai_chat_threads")
     .select("id")
@@ -59,7 +62,9 @@ serve(async (req) => {
       model: "openai/gpt-6.1-sol",
       messages: [
         { role: "system", content: systemPrompt },
-        ...history.map((message) => ({ role: message.role, content: message.content })),
+        ...history
+          .filter((message) => message.role === "user")
+          .map((message) => ({ role: "user" as const, content: message.content })),
       ],
     });
     const encoder = new TextEncoder();
@@ -77,13 +82,14 @@ serve(async (req) => {
             }
           }
           if (!assistantText.trim()) throw new Error("Empty response");
-          const { error: saveError } = await database.from("ai_chat_messages").insert({
+          const trustedDatabase = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
+          const { error: saveError } = await trustedDatabase.from("ai_chat_messages").insert({
             thread_id: thread.id,
             role: "assistant",
             content: assistantText,
           });
           if (saveError) throw saveError;
-          await database.from("ai_chat_threads").update({ updated_at: new Date().toISOString() }).eq("id", thread.id);
+          await trustedDatabase.from("ai_chat_threads").update({ updated_at: new Date().toISOString() }).eq("id", thread.id);
           controller.enqueue(encoder.encode("data: {\"type\":\"done\"}\n\n"));
         } catch (error) {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", message: safeErrorMessage(error) })}\n\n`));

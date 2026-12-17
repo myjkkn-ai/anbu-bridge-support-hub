@@ -35,6 +35,7 @@ const handler = async (req: Request): Promise<Response> => {
     );
     const { data: { user }, error: userError } = await database.auth.getUser();
     if (userError || !user?.email) return jsonResponse({ error: "Authentication required" }, 401);
+    if (!user.email_confirmed_at) return jsonResponse({ error: "Verified email required" }, 403);
 
     const adminEmail = Deno.env.get("ADMIN_EMAIL");
     const resendApiKey = Deno.env.get("RESEND_API_KEY");

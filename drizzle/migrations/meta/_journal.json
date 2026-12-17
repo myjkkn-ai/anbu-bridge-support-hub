@@ -85,6 +85,13 @@
       "when": 1797531892687,
       "tag": "0011_restrict_need_prioritization_to_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797533468112,
+      "tag": "0012_secure_chat_roles_and_role_lookup",
+      "breakpoints": true
     }
   ]
 }
