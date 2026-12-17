@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { QrCode, IndianRupee, Copy, Check, Smartphone, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { supabase } from "@/integrations/supabase/client";
 import { createUpiPaymentUrl, UPI_RECIPIENT_ID } from "@/lib/upi";
 import { canStartUpiDonation } from "@/lib/donation-submission";
 import verifiedKotakUpiQr from "@/assets/verified-kotak-upi-qr.png.asset.json";
@@ -55,10 +56,19 @@ const DonationScanner = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const startPayment = () => {
+  const startPayment = async () => {
     if (!canStartUpiDonation({ name, amount })) {
       toast({ title: t("upi.nameAmountRequired"), description: t("upi.nameAmountRequiredDesc"), variant: "destructive" });
       return;
+    }
+
+    const { error } = await supabase.from("upi_payment_starts").insert({
+      donor_name: name.trim(),
+      amount: Number(amount),
+    });
+
+    if (error) {
+      console.error("Unable to record UPI payment start:", error.message);
     }
 
     window.location.href = createUpiPaymentUrl(amount);

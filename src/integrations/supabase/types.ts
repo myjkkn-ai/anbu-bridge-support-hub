@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_notifications: {
+        Row: {
+          amount: number | null
+          created_at: string
+          details: string | null
+          event_type: string
+          id: string
+          read_at: string | null
+          source_id: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          details?: string | null
+          event_type: string
+          id?: string
+          read_at?: string | null
+          source_id?: string | null
+          title: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          details?: string | null
+          event_type?: string
+          id?: string
+          read_at?: string | null
+          source_id?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           created_at: string
@@ -274,6 +308,28 @@ export type Database = {
           id?: string
           page?: string
           visited_at?: string
+        }
+        Relationships: []
+      }
+      upi_payment_starts: {
+        Row: {
+          amount: number
+          created_at: string
+          donor_name: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          donor_name: string
+          id?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          donor_name?: string
+          id?: string
         }
         Relationships: []
       }

@@ -15,6 +15,13 @@
       "when": 1797312714167,
       "tag": "0001_allow_donor_image_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797481840186,
+      "tag": "0002_add_admin_submission_notifications",
+      "breakpoints": true
     }
   ]
 }

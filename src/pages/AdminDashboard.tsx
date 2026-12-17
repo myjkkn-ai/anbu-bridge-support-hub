@@ -15,7 +15,7 @@ import {
   Shield, LogOut, Mail, Phone, User, Calendar, MessageSquare,
   Loader2, RefreshCw, Home, Search, Filter, Truck, Package,
   MapPin, UserPlus, Building2, AlertTriangle, Heart, Check, Image,
-  X as XIcon, ChevronDown, ChevronUp,
+  X as XIcon, ChevronDown, ChevronUp, Bell, CheckCheck,
 } from "lucide-react";
 
 interface ContactMessage {
@@ -45,6 +45,10 @@ interface DonationRecord {
   donor_address: string | null; donor_photo_path: string | null; family_photo_path: string | null; photo_consent: boolean;
   donation_type: string; amount: number | null; items_description: string | null; status: string; created_at: string;
 }
+interface AdminNotification {
+  id: string; event_type: string; title: string; details: string | null; amount: number | null;
+  source_id: string | null; created_at: string; read_at: string | null;
+}
 
 const statusLabels: Record<string, string> = {
   requested: "கோரப்பட்டது", accepted: "ஏற்றுக்கொள்ளப்பட்டது",
@@ -56,7 +60,7 @@ const statusColors: Record<string, string> = {
   delivered: "bg-green-100 text-green-800",
 };
 
-type TabKey = "messages" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
+type TabKey = "notifications" | "messages" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -68,9 +72,10 @@ const AdminDashboard = () => {
   const [orphanages, setOrphanages] = useState<Orphanage[]>([]);
   const [urgentNeeds, setUrgentNeeds] = useState<UrgentNeed[]>([]);
   const [donationRecords, setDonationRecords] = useState<DonationRecord[]>([]);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabKey>("messages");
+  const [activeTab, setActiveTab] = useState<TabKey>("notifications");
   const [showTabMenu, setShowTabMenu] = useState(false);
 
   const [messageSearch, setMessageSearch] = useState("");
@@ -126,7 +131,12 @@ const AdminDashboard = () => {
   };
 
   const fetchAll = () => {
-    fetchMessages(); fetchVolunteers(); fetchCouriers(); fetchPartners(); fetchOrphanages(); fetchNeeds(); fetchDonations();
+    fetchNotifications(); fetchMessages(); fetchVolunteers(); fetchCouriers(); fetchPartners(); fetchOrphanages(); fetchNeeds(); fetchDonations();
+  };
+
+  const fetchNotifications = async () => {
+    const { data } = await supabase.from("admin_notifications").select("*").order("created_at", { ascending: false }).limit(100);
+    setNotifications(data || []);
   };
 
   const fetchMessages = async () => {
@@ -184,6 +194,15 @@ const AdminDashboard = () => {
     if (!error) { toast({ title: "நிலை புதுப்பிக்கப்பட்டது" }); fetchDonations(); }
   };
 
+  const markNotificationRead = async (id: string) => {
+    const { error } = await supabase.from("admin_notifications").update({ read_at: new Date().toISOString() }).eq("id", id);
+    if (!error) {
+      setNotifications((current) => current.map((notification) => (
+        notification.id === id ? { ...notification, read_at: new Date().toISOString() } : notification
+      )));
+    }
+  };
+
   const viewDonationPhoto = async (path: string) => {
     const { data, error } = await supabase.storage.from("donor-documents").download(path);
     if (error || !data) {
@@ -212,7 +231,9 @@ const AdminDashboard = () => {
   const handleLogout = async () => { await supabase.auth.signOut(); navigate("/login"); };
   const formatDate = (s: string) => new Date(s).toLocaleDateString("ta-IN", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
+  const unreadNotificationCount = notifications.filter((notification) => !notification.read_at).length;
   const tabs = [
+    { key: "notifications" as TabKey, icon: Bell, label: "அறிவிப்புகள்", count: unreadNotificationCount },
     { key: "messages" as TabKey, icon: MessageSquare, label: "செய்திகள்", count: messages.length },
     { key: "volunteers" as TabKey, icon: User, label: "தன்னார்வலர்கள்", count: volunteers.length },
     { key: "couriers" as TabKey, icon: Truck, label: "கூரியர்கள்", count: courierRequests.length },
@@ -261,6 +282,7 @@ const AdminDashboard = () => {
         {/* Stats - scrollable on mobile */}
         <div className="flex gap-2 sm:gap-3 mb-4 sm:mb-6 overflow-x-auto pb-2 -mx-3 px-3 sm:mx-0 sm:px-0">
           {[
+            { icon: Bell, count: unreadNotificationCount, label: "புதிய அறிவிப்புகள்", color: "text-destructive" },
             { icon: MessageSquare, count: messages.length, label: "செய்திகள்", color: "text-primary" },
             { icon: User, count: volunteers.length, label: "தன்னார்வலர்கள்", color: "text-secondary" },
             { icon: Truck, count: courierRequests.length, label: "கூரியர்கள்", color: "text-accent" },
@@ -324,6 +346,49 @@ const AdminDashboard = () => {
             ))}
           </div>
         </div>
+
+        {activeTab === "notifications" && (
+          <div className="bg-card rounded-xl sm:rounded-2xl border border-border overflow-hidden">
+            <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-semibold text-foreground text-sm sm:text-base">சமர்ப்பிப்பு அறிவிப்புகள்</h2>
+                <p className="text-xs text-muted-foreground mt-1">ஒவ்வொரு புதிய பதிவும் இங்கே காட்டப்படும்.</p>
+              </div>
+              <Button variant="outline" size="sm" onClick={fetchNotifications}>
+                <RefreshCw className="w-4 h-4" />
+                <span className="hidden sm:inline ml-1">புதுப்பி</span>
+              </Button>
+            </div>
+            {notifications.length === 0 ? (
+              <div className="p-8 text-center"><Bell className="w-10 h-10 text-muted-foreground/50 mx-auto mb-2" /><p className="text-sm text-muted-foreground">புதிய அறிவிப்புகள் இல்லை</p></div>
+            ) : (
+              <div className="divide-y divide-border">
+                {notifications.map((notification) => (
+                  <div key={notification.id} className={`p-3 sm:p-4 transition-colors ${notification.read_at ? "bg-card" : "bg-primary/5"}`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex gap-3 min-w-0">
+                        <div className={`mt-0.5 w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${notification.read_at ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>
+                          <Bell className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium text-foreground text-sm">{notification.title}</p>
+                          {notification.details && <p className="text-sm text-muted-foreground mt-1">{notification.details}</p>}
+                          {notification.amount !== null && <p className="text-sm font-semibold text-primary mt-1">தொகை: ₹{Number(notification.amount).toLocaleString("en-IN")}</p>}
+                          <p className="text-[10px] sm:text-xs text-muted-foreground mt-2">{formatDate(notification.created_at)}</p>
+                        </div>
+                      </div>
+                      {!notification.read_at && (
+                        <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={() => markNotificationRead(notification.id)} aria-label="படித்ததாகக் குறி">
+                          <CheckCheck className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Messages Tab */}
         {activeTab === "messages" && (
