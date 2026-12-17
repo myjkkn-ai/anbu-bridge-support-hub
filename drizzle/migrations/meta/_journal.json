@@ -29,6 +29,13 @@
       "when": 1797488031491,
       "tag": "0003_create_ai_chat_history",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797490080694,
+      "tag": "0004_secure_donation_records",
+      "breakpoints": true
     }
   ]
 }

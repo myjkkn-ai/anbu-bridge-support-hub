@@ -1,112 +1,79 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3.24.2";
+import { escapeHtml } from "./html.ts";
 
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const donationNotificationSchema = z.object({
+  donorName: z.string().trim().min(2).max(100),
+  donorPhone: z.string().trim().min(1).max(30),
+  amount: z.string().trim().max(20).optional().default(""),
+  donationType: z.string().trim().min(1).max(100),
+  message: z.string().trim().max(500).optional().default(""),
+});
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
-
-interface DonationNotificationRequest {
-  donorName: string;
-  donorEmail: string;
-  donorPhone: string;
-  amount: string;
-  donationType: string;
-  message?: string;
-}
+const jsonResponse = (body: Record<string, unknown>, status: number) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "Content-Type": "application/json", ...corsHeaders },
+});
 
 const handler = async (req: Request): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
 
   try {
-    const { donorName, donorEmail, donorPhone, amount, donationType, message } = await req.json() as Omit<DonationNotificationRequest, 'adminEmail'>;
-    const adminEmail = Deno.env.get("ADMIN_EMAIL");
-    if (!adminEmail) throw new Error("ADMIN_EMAIL not configured");
+    const authorization = req.headers.get("Authorization");
+    if (!authorization) return jsonResponse({ error: "Authentication required" }, 401);
 
-    // Send email to admin
+    const parsed = donationNotificationSchema.safeParse(await req.json());
+    if (!parsed.success) return jsonResponse({ error: "Invalid donation notification" }, 400);
+
+    const database = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authorization } } },
+    );
+    const { data: { user }, error: userError } = await database.auth.getUser();
+    if (userError || !user?.email) return jsonResponse({ error: "Authentication required" }, 401);
+
+    const adminEmail = Deno.env.get("ADMIN_EMAIL");
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    if (!adminEmail || !resendApiKey) throw new Error("Notification service is unavailable");
+
+    const { donorName, donorPhone, amount, donationType, message } = parsed.data;
+    const safeName = escapeHtml(donorName);
+    const safePhone = escapeHtml(donorPhone);
+    const safeAmount = escapeHtml(amount || "N/A");
+    const safeDonationType = escapeHtml(donationType);
+    const safeMessage = message ? escapeHtml(message) : "";
+
     const adminEmailRes = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${RESEND_API_KEY}`,
-      },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resendApiKey}` },
       body: JSON.stringify({
         from: "Helping Hearts <onboarding@resend.dev>",
         to: [adminEmail],
-        subject: `புதிய நன்கொடை - ${donorName} அவர்களிடமிருந்து ₹${amount || "N/A"}`,
-        html: `
-          <h1>புதிய நன்கொடை பெறப்பட்டது!</h1>
-          <h2>நன்கொடையாளர் விவரங்கள்:</h2>
-          <ul>
-            <li><strong>பெயர்:</strong> ${donorName}</li>
-            <li><strong>மின்னஞ்சல்:</strong> ${donorEmail || "N/A"}</li>
-            <li><strong>தொலைபேசி:</strong> ${donorPhone}</li>
-            <li><strong>தொகை:</strong> ₹${amount || "N/A"}</li>
-            <li><strong>நன்கொடை வகை:</strong> ${donationType}</li>
-            ${message ? `<li><strong>செய்தி:</strong> ${message}</li>` : ""}
-          </ul>
-          <p>நன்கொடையை உறுதிப்படுத்தவும்.</p>
-        `,
+        subject: "புதிய நன்கொடை பதிவு",
+        html: `<h1>புதிய நன்கொடை பதிவு</h1><ul><li><strong>பெயர்:</strong> ${safeName}</li><li><strong>தொலைபேசி:</strong> ${safePhone}</li><li><strong>தொகை:</strong> ₹${safeAmount}</li><li><strong>நன்கொடை வகை:</strong> ${safeDonationType}</li>${safeMessage ? `<li><strong>செய்தி:</strong> ${safeMessage}</li>` : ""}</ul><p>இது ஒரு பதிவு மட்டுமே. பணம் கிடைத்ததா என்பதை தனியாகச் சரிபார்க்கவும்.</p>`,
       }),
     });
+    if (!adminEmailRes.ok) throw new Error("Unable to send admin notification");
 
-    const adminEmailData = await adminEmailRes.json();
-    console.log("Admin email sent:", adminEmailData);
-
-    // Send confirmation email to donor (only if email provided)
-    let donorEmailData = null;
-    if (donorEmail) {
-      const donorEmailRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${RESEND_API_KEY}`,
-        },
-        body: JSON.stringify({
-          from: "Helping Hearts <onboarding@resend.dev>",
-          to: [donorEmail],
-          subject: "நன்றி! உங்கள் நன்கொடை பெறப்பட்டது",
-          html: `
-            <h1>அன்புள்ள ${donorName},</h1>
-            <p>உங்கள் நன்கொடைக்கு மிக்க நன்றி!</p>
-            <h2>நன்கொடை விவரங்கள்:</h2>
-            <ul>
-              <li><strong>தொகை:</strong> ₹${amount || "N/A"}</li>
-              <li><strong>நன்கொடை வகை:</strong> ${donationType}</li>
-            </ul>
-            <p>உங்கள் பெருந்தன்மையான நன்கொடை நமது குழந்தைகளுக்கும் முதியோர்களுக்கும் சிறந்த எதிர்காலத்தை அளிக்கும்.</p>
-            <p>அன்புடன்,<br>Helping Hearts குழு</p>
-          `,
-        }),
-      });
-      donorEmailData = await donorEmailRes.json();
-      console.log("Donor email sent:", donorEmailData);
-    }
-
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        adminEmail: adminEmailData, 
-        donorEmail: donorEmailData 
+    const donorEmailRes = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resendApiKey}` },
+      body: JSON.stringify({
+        from: "Helping Hearts <onboarding@resend.dev>",
+        to: [user.email],
+        subject: "நன்றி! உங்கள் நன்கொடை பதிவு பெறப்பட்டது",
+        html: `<h1>அன்புள்ள ${safeName},</h1><p>உங்கள் நன்கொடை பதிவு பெறப்பட்டது.</p><ul><li><strong>தொகை:</strong> ₹${safeAmount}</li><li><strong>நன்கொடை வகை:</strong> ${safeDonationType}</li></ul><p>பணம் கிடைத்ததாக இது உறுதிப்படுத்தாது. நிர்வாகம் அல்லது உங்கள் UPI செயலியில் தனியாகச் சரிபார்க்கவும்.</p><p>அன்புடன்,<br>Helping Hearts குழு</p>`,
       }),
-      {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
-  } catch (error: any) {
-    console.error("Error sending donation notification:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    });
+    if (!donorEmailRes.ok) throw new Error("Unable to send donor notification");
+
+    return jsonResponse({ success: true }, 200);
+  } catch {
+    return jsonResponse({ error: "Unable to send donation notification" }, 500);
   }
 };
 
