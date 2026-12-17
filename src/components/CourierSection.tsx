@@ -232,6 +232,12 @@ const CourierSection = () => {
                       <option value="food">{t("courier.itemFood")}</option>
                       <option value="clothes">{t("courier.itemClothes")}</option>
                       <option value="books">{t("courier.itemBooks")}</option>
+                      <option value="toys">{t("courier.itemToys")}</option>
+                      <option value="stationery">{t("courier.itemStationery")}</option>
+                      <option value="school_supplies">{t("courier.itemSchoolSupplies")}</option>
+                      <option value="hygiene_kits">{t("courier.itemHygieneKits")}</option>
+                      <option value="bedding">{t("courier.itemBedding")}</option>
+                      <option value="household_items">{t("courier.itemHouseholdItems")}</option>
                       <option value="medicines">{t("courier.itemMedicines")}</option>
                       <option value="other">{t("courier.itemOther")}</option>
                     </select>

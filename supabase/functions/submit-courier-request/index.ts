@@ -8,7 +8,10 @@ const submissionSchema = z.object({
   senderName: z.string().trim().min(1).max(100),
   senderPhone: phoneSchema,
   pickupAddress: z.string().trim().min(5).max(500),
-  itemType: z.enum(["food", "clothes", "books", "medicines", "other"]),
+  itemType: z.enum([
+    "food", "clothes", "books", "toys", "stationery", "school_supplies",
+    "hygiene_kits", "bedding", "household_items", "medicines", "other",
+  ]),
   quantity: z.coerce.number().int().min(1).max(10000),
   deliveryAddress: z.string().trim().min(5).max(500),
   receiverName: z.string().trim().min(1).max(100).optional(),
