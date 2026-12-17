@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
-import { MessageCircleHeart, Plus, Send, LogIn, HeartHandshake } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { MessageCircleHeart, Plus, Send, LogIn, HeartHandshake, House } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -263,12 +263,20 @@ const AIChat = () => {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="border-b border-border px-5 py-4">
-            <div className="flex items-center gap-3">
-              <MessageCircleHeart className="h-6 w-6 text-primary" aria-hidden="true" />
-              <div>
-                <h1 className="font-semibold text-foreground">{activeThread?.title ?? "புதிய உரையாடல்"}</h1>
-                <p className="text-xs text-muted-foreground">அன்பு இல்லம் பற்றி கேளுங்கள்</p>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <MessageCircleHeart className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+                <div className="min-w-0">
+                  <h1 className="truncate font-semibold text-foreground">{activeThread?.title ?? "புதிய உரையாடல்"}</h1>
+                  <p className="text-xs text-muted-foreground">அன்பு இல்லம் பற்றி கேளுங்கள்</p>
+                </div>
               </div>
+              <Button asChild variant="outline" size="sm" className="shrink-0">
+                <Link to="/" aria-label="முகப்புக்குத் திரும்பு">
+                  <House className="h-4 w-4" aria-hidden="true" />
+                  முகப்பு
+                </Link>
+              </Button>
             </div>
             <div className="mt-3 flex w-full gap-2 overflow-x-auto pb-1 md:hidden">
               <Button aria-label="புதிய உரையாடலை தொடங்குங்கள்" className="shrink-0" variant="outline" onClick={() => createThread.mutate()} disabled={createThread.isPending}>
