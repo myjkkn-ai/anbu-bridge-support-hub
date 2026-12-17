@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Heart, Menu, X, User, AlertTriangle, LogIn } from "lucide-react";
+import { Heart, Menu, X, User, AlertTriangle, LogIn, MessageCircleHeart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -89,6 +89,10 @@ const Header = ({ onDonateClick }: HeaderProps) => {
               <User className="w-4 h-4" />
               {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
             </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate("/chat")}>
+              <MessageCircleHeart className="w-4 h-4" />
+              AI உதவி
+            </Button>
             <Button variant="hero" size="default" onClick={onDonateClick}>
               <Heart className="w-4 h-4" />
               {t("nav.help")}
@@ -151,6 +155,18 @@ const Header = ({ onDonateClick }: HeaderProps) => {
               >
                 <LogIn className="w-4 h-4" />
                 {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full justify-center mt-2"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  navigate("/chat");
+                }}
+              >
+                <MessageCircleHeart className="w-4 h-4" />
+                AI உதவி
               </Button>
               <Button
                 variant="hero"

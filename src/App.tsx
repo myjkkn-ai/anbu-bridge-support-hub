@@ -17,6 +17,7 @@ import RepublicDayEvent from "./pages/RepublicDayEvent";
 import BlackThunderTrip from "./pages/BlackThunderTrip";
 import AnnualDayEvent from "./pages/AnnualDayEvent";
 import SportsDayEvent from "./pages/SportsDayEvent";
+import AIChat from "./pages/AIChat";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +39,8 @@ const App = () => (
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/donor-dashboard" element={<DonorDashboard />} />
             <Route path="/needs" element={<NeedsBoard />} />
+            <Route path="/chat" element={<AIChat />} />
+            <Route path="/chat/:threadId" element={<AIChat />} />
             <Route path="/events/childrens-day" element={<ChildrensDayEvent />} />
             <Route path="/events/pongal" element={<PongalEvent />} />
             <Route path="/events/republic-day" element={<RepublicDayEvent />} />

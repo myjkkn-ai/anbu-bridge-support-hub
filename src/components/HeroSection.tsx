@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Heart, Users, HandHeart, Sparkles, LogIn } from "lucide-react";
+import { Heart, Users, HandHeart, Sparkles, MessageCircleHeart } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useNavigate } from "react-router-dom";
 import VisitorCounter from "@/components/VisitorCounter";
@@ -46,9 +46,9 @@ const HeroSection = ({ onDonateClick }: HeroSectionProps) => {
                 <Users className="w-5 h-5" />
                 {t("hero.joinVolunteer")}
               </Button>
-              <Button variant="default" size="xl" onClick={() => navigate("/login")}>
-                <LogIn className="w-5 h-5" />
-                {t("nav.login")}
+              <Button variant="default" size="xl" onClick={() => navigate("/chat")}>
+                <MessageCircleHeart className="w-5 h-5" />
+                AI உதவி
               </Button>
             </div>
 
