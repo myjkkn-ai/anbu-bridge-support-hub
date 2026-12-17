@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import GlobalSearch from "@/components/GlobalSearch";
 
 interface HeaderProps {
   onDonateClick?: () => void;
@@ -85,6 +86,7 @@ const Header = ({ onDonateClick }: HeaderProps) => {
 
           <div className="hidden lg:flex items-center gap-2">
             <LanguageSwitcher />
+            <GlobalSearch />
             <Button variant="outline" size="sm" onClick={() => navigate(isLoggedIn ? "/donor-dashboard" : "/login")}>
               <User className="w-4 h-4" />
               {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
@@ -102,6 +104,7 @@ const Header = ({ onDonateClick }: HeaderProps) => {
           {/* Mobile actions */}
           <div className="flex lg:hidden items-center gap-1">
             <LanguageSwitcher />
+            <GlobalSearch />
             <button
               className="p-2 rounded-lg hover:bg-muted transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -144,6 +147,9 @@ const Header = ({ onDonateClick }: HeaderProps) => {
                 )
               )}
               <div className="border-t border-border my-3" />
+              <div className="px-1 pb-2">
+                <GlobalSearch />
+              </div>
               <Button
                 variant="outline"
                 size="lg"

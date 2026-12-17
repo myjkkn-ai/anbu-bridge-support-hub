@@ -11,9 +11,15 @@ import CourierSection from "@/components/CourierSection";
 import ContactSection from "@/components/ContactSection";
 import FeedbackSection from "@/components/FeedbackSection";
 import Footer from "@/components/Footer";
+import { useEffect } from "react";
 
 const Index = () => {
   const openUpiDonation = () => document.getElementById("upi-donate")?.scrollIntoView({ behavior: "smooth" });
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash) requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView());
+  }, []);
 
   return (
     <div className="min-h-screen bg-background confetti-bg">
