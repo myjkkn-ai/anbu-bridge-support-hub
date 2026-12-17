@@ -25,19 +25,17 @@ const VolunteerSection = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const { error: dbError } = await supabase.from("volunteer_registrations").insert({
-        name: formData.name, phone: formData.phone, address: formData.address || null,
-        age: formData.age ? parseInt(formData.age) : null,
-        role: formData.role, message: formData.message || null,
+      const { error } = await supabase.functions.invoke("submit-volunteer", {
+        body: {
+          name: formData.name,
+          phone: formData.phone,
+          address: formData.address,
+          age: formData.age,
+          role: formData.role,
+          message: formData.message || undefined,
+        },
       });
-      if (dbError) throw new Error(t("volunteer.errorDesc"));
-
-      try {
-        await supabase.functions.invoke("send-volunteer-notification", {
-          body: { name: formData.name, phone: formData.phone, address: formData.address || undefined,
-            age: formData.age || undefined, role: formData.role, message: formData.message || undefined },
-        });
-      } catch (emailError) { console.error("Email notification error:", emailError); }
+      if (error) throw error;
 
       toast({ title: t("volunteer.success"), description: t("volunteer.successDesc") });
       setFormData({ name: "", phone: "", address: "", age: "", role: "", message: "" });

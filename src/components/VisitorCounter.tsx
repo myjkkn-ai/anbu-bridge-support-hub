@@ -8,36 +8,12 @@ const VisitorCounter = () => {
   const { t } = useLanguage();
 
   useEffect(() => {
-    // Record this visit
-    supabase.from("site_visits").insert({ page: "/" }).then(() => {});
-
-    // Get total count
-    const fetchCount = () => {
-      supabase
-        .from("site_visits")
-        .select("id", { count: "exact", head: true })
-        .then(({ count }) => {
-          setCount(count ?? 0);
-        });
+    const recordVisit = async () => {
+      const { data } = await supabase.functions.invoke("record-site-visit", { body: { page: "/" } });
+      if (data && typeof data.count === "number") setCount(data.count);
     };
 
-    fetchCount();
-
-    // Subscribe to realtime inserts
-    const channel = supabase
-      .channel("site_visits_realtime")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "site_visits" },
-        () => {
-          setCount((prev) => (prev !== null ? prev + 1 : 1));
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    void recordVisit();
   }, []);
 
   if (count === null) return null;

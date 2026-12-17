@@ -149,6 +149,7 @@ export type Database = {
           receiver_phone: string | null
           sender_name: string
           sender_phone: string
+          sender_user_id: string | null
           status: Database["public"]["Enums"]["courier_status"]
           updated_at: string
         }
@@ -167,6 +168,7 @@ export type Database = {
           receiver_phone?: string | null
           sender_name: string
           sender_phone: string
+          sender_user_id?: string | null
           status?: Database["public"]["Enums"]["courier_status"]
           updated_at?: string
         }
@@ -184,6 +186,7 @@ export type Database = {
           receiver_phone?: string | null
           sender_name?: string
           sender_phone?: string
+          sender_user_id?: string | null
           status?: Database["public"]["Enums"]["courier_status"]
           updated_at?: string
         }
@@ -534,6 +537,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_my_courier_requests: {
+        Args: { _phone: string }
+        Returns: {
+          created_at: string
+          delivery_address: string
+          id: string
+          item_type: string
+          quantity: number
+          status: Database["public"]["Enums"]["courier_status"]
+          updated_at: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -557,6 +572,7 @@ export type Database = {
           receiver_phone: string | null
           sender_name: string
           sender_phone: string
+          sender_user_id: string | null
           status: Database["public"]["Enums"]["courier_status"]
           updated_at: string
         }[]

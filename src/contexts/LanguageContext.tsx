@@ -436,6 +436,7 @@ const translations: Translations = {
   "courier.trackTitle": { ta: "கூரியர் கண்காணிப்பு", en: "Track Your Courier", hi: "अपना कूरियर ट्रैक करें" },
   "courier.trackPlaceholder": { ta: "உங்கள் தொலைபேசி எண்ணை உள்ளிடுங்கள்", en: "Enter your phone number", hi: "अपना फ़ोन नंबर दर्ज करें" },
   "courier.trackBtn": { ta: "கண்காணி", en: "Track", hi: "ट्रैक करें" },
+  "courier.trackLoginRequired": { ta: "உங்கள் கூரியர் கோரிக்கைகளை கண்காணிக்க முதலில் உள்நுழையவும்.", en: "Please sign in first to track your courier requests.", hi: "अपने कूरियर अनुरोधों को ट्रैक करने के लिए पहले साइन इन करें।" },
   "courier.noResults": { ta: "கூரியர் கோரிக்கைகள் இல்லை", en: "No courier requests found", hi: "कोई कूरियर अनुरोध नहीं मिला" },
   "courier.status_requested": { ta: "கோரப்பட்டது", en: "Requested", hi: "अनुरोधित" },
   "courier.status_accepted": { ta: "ஏற்றுக்கொள்ளப்பட்டது", en: "Accepted", hi: "स्वीकृत" },

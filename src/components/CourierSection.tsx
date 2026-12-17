@@ -58,16 +58,18 @@ const CourierSection = () => {
     e.preventDefault();
     setIsSubmittingRequest(true);
     try {
-      const { error } = await supabase.from("courier_requests").insert({
-        sender_name: requestForm.senderName,
-        sender_phone: requestForm.senderPhone,
-        pickup_address: requestForm.pickupAddress,
-        item_type: requestForm.itemType,
-        quantity: parseInt(requestForm.quantity) || 1,
-        delivery_address: requestForm.deliveryAddress,
-        receiver_name: requestForm.receiverName || null,
-        receiver_phone: requestForm.receiverPhone || null,
-        notes: requestForm.notes || null,
+      const { error } = await supabase.functions.invoke("submit-courier-request", {
+        body: {
+          senderName: requestForm.senderName,
+          senderPhone: requestForm.senderPhone,
+          pickupAddress: requestForm.pickupAddress,
+          itemType: requestForm.itemType,
+          quantity: parseInt(requestForm.quantity, 10) || 1,
+          deliveryAddress: requestForm.deliveryAddress,
+          receiverName: requestForm.receiverName || undefined,
+          receiverPhone: requestForm.receiverPhone || undefined,
+          notes: requestForm.notes || undefined,
+        },
       });
       if (error) throw error;
       toast({ title: t("courier.requestSuccess"), description: t("courier.requestSuccessDesc") });
@@ -83,10 +85,12 @@ const CourierSection = () => {
     e.preventDefault();
     setIsSubmittingPartner(true);
     try {
-      const { error } = await supabase.from("delivery_partners").insert({
-        name: partnerForm.name,
-        phone: partnerForm.phone,
-        address: partnerForm.address || null,
+      const { error } = await supabase.functions.invoke("submit-delivery-partner", {
+        body: {
+          name: partnerForm.name,
+          phone: partnerForm.phone,
+          address: partnerForm.address || undefined,
+        },
       });
       if (error) throw error;
       toast({ title: t("courier.partnerSuccess"), description: t("courier.partnerSuccessDesc") });
@@ -103,7 +107,13 @@ const CourierSection = () => {
     setIsTracking(true);
     setHasSearched(true);
     try {
-      const { data, error } = await supabase.rpc("lookup_courier_by_phone", { _phone: trackingPhone });
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        setTrackingResults([]);
+        toast({ title: t("courier.error"), description: t("courier.trackLoginRequired"), variant: "destructive" });
+        return;
+      }
+      const { data, error } = await supabase.rpc("get_my_courier_requests", { _phone: trackingPhone.trim() });
       if (error) throw error;
       setTrackingResults(Array.isArray(data) ? data as CourierTrackingResult[] : []);
     } catch (error: unknown) {
@@ -124,7 +134,7 @@ const CourierSection = () => {
         toast({ title: t("courier.otpSuccess"), description: t("courier.otpSuccessDesc") });
         setOtpInputs((prev) => { const n = { ...prev }; delete n[requestId]; return n; });
         // Refresh tracking
-        const { data: refreshed } = await supabase.rpc("lookup_courier_by_phone", { _phone: trackingPhone });
+        const { data: refreshed } = await supabase.rpc("get_my_courier_requests", { _phone: trackingPhone.trim() });
         setTrackingResults(Array.isArray(refreshed) ? refreshed as CourierTrackingResult[] : []);
       } else {
         toast({ title: t("courier.otpError"), description: t("courier.otpErrorDesc"), variant: "destructive" });

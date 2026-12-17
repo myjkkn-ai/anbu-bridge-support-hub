@@ -15,17 +15,15 @@ const ContactSection = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.from("contact_messages").insert({
-        name: formData.name, phone: formData.phone, email: formData.email || null, message: formData.message,
+      const { error } = await supabase.functions.invoke("submit-contact", {
+        body: {
+          name: formData.name,
+          phone: formData.phone,
+          email: formData.email || undefined,
+          message: formData.message,
+        },
       });
       if (error) throw error;
-
-      try {
-        await supabase.functions.invoke("send-contact-notification", {
-          body: { name: formData.name, phone: formData.phone, email: formData.email || null,
-            message: formData.message },
-        });
-      } catch (emailError) { console.error("Email notification failed:", emailError); }
 
       toast({ title: t("contact.thanks"), description: t("contact.thanksDesc") });
       setFormData({ name: "", phone: "", email: "", message: "" });

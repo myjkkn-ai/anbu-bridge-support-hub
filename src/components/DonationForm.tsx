@@ -143,8 +143,13 @@ const DonationForm = ({ open, onOpenChange }: DonationFormProps) => {
       const label = t(donationTypeLabel);
       const donationMessage = `தான வகை: ${label}${data.amount ? ` | தொகை: ₹${data.amount}` : ""}${data.message ? ` | குறிப்பு: ${data.message}` : ""}`;
       
-      const { error } = await supabase.from("contact_messages").insert({
-        name: data.name, phone: data.phone, email: data.email || null, message: donationMessage,
+      const { error } = await supabase.functions.invoke("submit-contact", {
+        body: {
+          name: data.name,
+          phone: data.phone,
+          email: data.email || undefined,
+          message: donationMessage,
+        },
       });
       if (error) throw error;
 
