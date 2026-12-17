@@ -230,18 +230,13 @@ const AdminDashboard = () => {
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
-  const generateOtp = () => Math.floor(100000 + Math.random() * 900000).toString();
-
   const updateCourierStatus = async (id: string, newStatus: CourierStatus) => {
-    const updateData: { status: CourierStatus; updated_at: string; otp_code?: string } = {
-      status: newStatus,
-      updated_at: new Date().toISOString(),
-    };
-    if (newStatus === "out_for_delivery") updateData.otp_code = generateOtp();
-    const { error } = await supabase.from("courier_requests").update(updateData).eq("id", id);
-    if (!error) {
+    const { data, error } = await supabase.functions.invoke("admin-update-courier-status", {
+      body: { requestId: id, status: newStatus },
+    });
+    if (!error && data?.success) {
       let desc = `கூரியர் நிலை: ${statusLabels[newStatus]}`;
-      if (newStatus === "out_for_delivery" && updateData.otp_code) desc += ` | OTP: ${updateData.otp_code}`;
+      if (newStatus === "out_for_delivery" && data.otpCode) desc += ` | OTP: ${data.otpCode}`;
       toast({ title: "நிலை புதுப்பிக்கப்பட்டது", description: desc });
       fetchCouriers();
     }

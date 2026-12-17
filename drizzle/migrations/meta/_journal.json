@@ -78,6 +78,13 @@
       "when": 1797531688840,
       "tag": "0010_hide_private_tables_from_anonymous_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797531892687,
+      "tag": "0011_restrict_need_prioritization_to_admins",
+      "breakpoints": true
     }
   ]
 }
