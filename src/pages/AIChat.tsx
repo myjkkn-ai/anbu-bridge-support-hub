@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { MessageCircleHeart, Plus, Send, LogIn, HeartHandshake, House } from "lucide-react";
+import { MessageCircleHeart, Plus, Send, LogIn, HeartHandshake, House, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -19,6 +19,7 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
+import { useVoiceConversation } from "@/hooks/use-voice-conversation";
 
 type ChatThread = {
   id: string;
@@ -70,6 +71,7 @@ const AIChat = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [streaming, setStreaming] = useState<StreamingMessage | null>(null);
   const [pendingUserMessage, setPendingUserMessage] = useState<ChatMessage | null>(null);
+  const [draftMessage, setDraftMessage] = useState("");
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setUserId(session?.user.id ?? null));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
@@ -129,7 +131,25 @@ const AIChat = () => {
     focusChatComposer();
   }, [threadId, streaming]);
 
-  const sendMessage = async (text: string) => {
+  const handleTranscript = useCallback((transcript: string) => {
+    setDraftMessage(transcript);
+    focusChatComposer();
+  }, []);
+
+  const {
+    isListening,
+    isSpeaking,
+    isSupported,
+    speechError,
+    voiceRepliesEnabled,
+    startListening,
+    stopListening,
+    stopSpeaking,
+    setVoiceRepliesEnabled,
+    speak,
+  } = useVoiceConversation(handleTranscript);
+
+  const sendMessage = useCallback(async (text: string) => {
     const content = text.trim();
     if (!content || !threadId || streaming) return;
 
@@ -156,6 +176,7 @@ const AIChat = () => {
       queryClient.invalidateQueries({ queryKey: ["ai-chat-threads", userId] });
     }
 
+    setDraftMessage("");
     setStreaming({ text: "", isLoading: true });
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -176,6 +197,7 @@ const AIChat = () => {
       const decoder = new TextDecoder();
       let buffer = "";
       let completed = false;
+      let assistantReply = "";
 
       while (!completed) {
         const { done, value } = await reader.read();
@@ -187,6 +209,7 @@ const AIChat = () => {
           if (!dataLine) continue;
           const payload = JSON.parse(dataLine.slice(6)) as { type: string; delta?: string; message?: string };
           if (payload.type === "delta" && payload.delta) {
+            assistantReply += payload.delta;
             setStreaming((current) => ({ text: `${current?.text ?? ""}${payload.delta}`, isLoading: false }));
           }
           if (payload.type === "error") throw new Error(payload.message ?? "AI பதில் கிடைக்கவில்லை.");
@@ -196,6 +219,7 @@ const AIChat = () => {
       }
       await queryClient.invalidateQueries({ queryKey: ["ai-chat-messages", threadId] });
       await queryClient.invalidateQueries({ queryKey: ["ai-chat-threads", userId] });
+      speak(assistantReply);
     } catch (error) {
       toast({
         title: "AI பதில் கிடைக்கவில்லை",
@@ -208,7 +232,7 @@ const AIChat = () => {
       queryClient.invalidateQueries({ queryKey: ["ai-chat-messages", threadId] });
       focusChatComposer();
     }
-  };
+  }, [messagesQuery.data?.length, queryClient, speak, streaming, threadId, toast, userId]);
 
   if (!userId) {
     return (
@@ -331,14 +355,46 @@ const AIChat = () => {
 
           <div className="border-t border-border p-4">
             <PromptInput onSubmit={({ text }) => sendMessage(text)}>
-              <PromptInputTextarea aria-label="AI உதவியாளருக்கு ஒரு செய்தி எழுதுங்கள்" placeholder="அன்பு இல்லம் பற்றி கேளுங்கள்…" />
-              <PromptInputFooter className="justify-end">
+              <PromptInputTextarea aria-label="AI உதவியாளருக்கு ஒரு செய்தி எழுதுங்கள்" placeholder="அன்பு இல்லம் பற்றி கேளுங்கள்…" value={draftMessage} onChange={(event) => setDraftMessage(event.target.value)} />
+              <PromptInputFooter className="justify-between gap-2">
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    variant={isListening ? "destructive" : "ghost"}
+                    size="icon"
+                    className="h-9 w-9"
+                    onClick={isListening ? stopListening : startListening}
+                    disabled={!isSupported || Boolean(streaming)}
+                    aria-label={isListening ? "குரல் பதிவு நிறுத்து" : "குரலில் பேசுங்கள்"}
+                    title={isSupported ? "குரலில் பேசுங்கள்" : "இந்த உலாவியில் குரல் உள்ளீடு கிடைக்கவில்லை"}
+                  >
+                    {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={voiceRepliesEnabled ? "secondary" : "ghost"}
+                    size="icon"
+                    className="h-9 w-9"
+                    onClick={() => {
+                      if (isSpeaking) stopSpeaking();
+                      setVoiceRepliesEnabled(!voiceRepliesEnabled);
+                    }}
+                    aria-label={voiceRepliesEnabled ? "குரல் பதில்களை நிறுத்து" : "குரல் பதில்களை இயக்கு"}
+                    title={voiceRepliesEnabled ? "குரல் பதில்களை நிறுத்து" : "குரல் பதில்களை இயக்கு"}
+                  >
+                    {voiceRepliesEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                  </Button>
+                  {isListening && <span className="text-xs font-medium text-destructive">கேட்கிறேன்…</span>}
+                  {isSpeaking && !isListening && <span className="text-xs text-muted-foreground">பதில் பேசுகிறது…</span>}
+                </div>
                 <PromptInputSubmit status={streaming ? "streaming" : "ready"} disabled={!activeThread || Boolean(streaming)}>
                   <Send className="h-4 w-4" />
                   <span className="sr-only">அனுப்பு</span>
                 </PromptInputSubmit>
               </PromptInputFooter>
             </PromptInput>
+            {speechError && <p className="mt-2 text-xs text-destructive" role="status">{speechError}</p>}
+            <p className="mt-2 text-xs text-muted-foreground">மைக்ரோஃபோன் பொத்தானைத் தட்டி பேசலாம். குரல் பதில் பொத்தானால் AI பதிலை கேட்கலாம்.</p>
           </div>
         </div>
       </section>
