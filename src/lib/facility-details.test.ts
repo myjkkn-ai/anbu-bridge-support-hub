@@ -8,9 +8,11 @@ describe("facility details", () => {
 
     for (const facility of facilityDetails) {
       expect(getFacilityDetail(facility.slug)).toEqual(facility);
-      expect(facility.title).toMatch(/[A-Za-z]/);
+      expect(facility.title.en).toMatch(/[A-Za-z]/);
+      expect(facility.title.ta).toMatch(/[\u0B80-\u0BFF]/);
+      expect(facility.title.hi).toMatch(/[\u0900-\u097F]/);
       expect(facility.features).toHaveLength(5);
-      expect(facility.features.every((feature) => feature.title.length > 0 && feature.description.length > 0)).toBe(true);
+      expect(facility.features.every((feature) => feature.en.length > 0 && feature.ta.length > 0 && feature.hi.length > 0)).toBe(true);
     }
   });
 });
