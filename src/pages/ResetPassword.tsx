@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getErrorMessage } from "@/lib/errors";
 import { Heart, Loader2, Eye, EyeOff, ArrowLeft, KeyRound } from "lucide-react";
 
 const ResetPassword = () => {
@@ -63,10 +64,10 @@ const ResetPassword = () => {
         description: t("reset.successDesc"),
       });
       navigate("/login");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: t("reset.error"),
-        description: error.message,
+        description: getErrorMessage(error, t("reset.error")),
         variant: "destructive",
       });
     } finally {

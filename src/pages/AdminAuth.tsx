@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { getErrorMessage } from "@/lib/errors";
 import { Shield, Loader2, Eye, EyeOff } from "lucide-react";
 
 const AdminAuth = () => {
@@ -102,10 +103,10 @@ const AdminAuth = () => {
           description: "தயவுசெய்து உங்கள் மின்னஞ்சலை சரிபாருங்கள்",
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         title: "பிழை",
-        description: error.message || "ஏதோ தவறு நடந்தது",
+        description: getErrorMessage(error, "ஏதோ தவறு நடந்தது"),
         variant: "destructive",
       });
     } finally {

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getErrorMessage } from "@/lib/errors";
 
 const VolunteerSection = () => {
   const { toast } = useToast();
@@ -40,8 +41,8 @@ const VolunteerSection = () => {
 
       toast({ title: t("volunteer.success"), description: t("volunteer.successDesc") });
       setFormData({ name: "", phone: "", address: "", age: "", role: "", message: "" });
-    } catch (error: any) {
-      toast({ title: t("volunteer.error"), description: error.message || t("volunteer.errorDesc"), variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: t("volunteer.error"), description: getErrorMessage(error, t("volunteer.errorDesc")), variant: "destructive" });
     } finally { setIsSubmitting(false); }
   };
 

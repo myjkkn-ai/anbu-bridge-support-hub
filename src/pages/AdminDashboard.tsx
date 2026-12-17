@@ -64,6 +64,7 @@ const statusColors: Record<string, string> = {
 };
 
 type TabKey = "notifications" | "messages" | "feedback" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
+type CourierStatus = "requested" | "accepted" | "picked_up" | "out_for_delivery" | "delivered";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -120,7 +121,9 @@ const AdminDashboard = () => {
   });
   const uniqueRoles = [...new Set(volunteers.map((v) => v.role))];
 
-  useEffect(() => { checkAdminAndFetch(); }, []);
+  // This check runs once when the protected dashboard opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { void checkAdminAndFetch(); }, []);
 
   const checkAdminAndFetch = async () => {
     try {
@@ -229,8 +232,11 @@ const AdminDashboard = () => {
 
   const generateOtp = () => Math.floor(100000 + Math.random() * 900000).toString();
 
-  const updateCourierStatus = async (id: string, newStatus: string) => {
-    const updateData: any = { status: newStatus as any, updated_at: new Date().toISOString() };
+  const updateCourierStatus = async (id: string, newStatus: CourierStatus) => {
+    const updateData: { status: CourierStatus; updated_at: string; otp_code?: string } = {
+      status: newStatus,
+      updated_at: new Date().toISOString(),
+    };
     if (newStatus === "out_for_delivery") updateData.otp_code = generateOtp();
     const { error } = await supabase.from("courier_requests").update(updateData).eq("id", id);
     if (!error) {
@@ -596,7 +602,7 @@ const AdminDashboard = () => {
                       </div>
                     )}
                     {c.status !== "delivered" && (
-                      <Select onValueChange={(val) => updateCourierStatus(c.id, val)}>
+                      <Select onValueChange={(val) => updateCourierStatus(c.id, val as CourierStatus)}>
                         <SelectTrigger className="w-full sm:w-[200px] h-9 text-sm"><SelectValue placeholder="நிலையை மாற்றுங்கள்" /></SelectTrigger>
                         <SelectContent>
                           {Object.entries(statusLabels).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}

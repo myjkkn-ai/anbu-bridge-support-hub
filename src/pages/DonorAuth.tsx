@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getErrorMessage } from "@/lib/errors";
 import { Heart, Loader2, Eye, EyeOff, ArrowLeft } from "lucide-react";
 
 const DonorAuth = () => {
@@ -52,8 +53,8 @@ const DonorAuth = () => {
         if (error) throw error;
         toast({ title: t("donor.auth.signupSuccess"), description: t("donor.auth.checkEmail") });
       }
-    } catch (error: any) {
-      toast({ title: t("donor.auth.error"), description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: t("donor.auth.error"), description: getErrorMessage(error, t("donor.auth.error")), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }

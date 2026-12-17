@@ -6,8 +6,16 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getErrorMessage } from "@/lib/errors";
 
 type CourierTab = "request" | "partner" | "track";
+type CourierTrackingResult = {
+  id: string;
+  item_type: string;
+  quantity: number;
+  delivery_address: string;
+  status: string;
+};
 
 const statusSteps = [
   { key: "requested", icon: ClipboardList },
@@ -38,7 +46,7 @@ const CourierSection = () => {
 
   // Tracking state
   const [trackingPhone, setTrackingPhone] = useState("");
-  const [trackingResults, setTrackingResults] = useState<any[]>([]);
+  const [trackingResults, setTrackingResults] = useState<CourierTrackingResult[]>([]);
   const [isTracking, setIsTracking] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
@@ -64,8 +72,8 @@ const CourierSection = () => {
       if (error) throw error;
       toast({ title: t("courier.requestSuccess"), description: t("courier.requestSuccessDesc") });
       setRequestForm({ senderName: "", senderPhone: "", pickupAddress: "", itemType: "", quantity: "1", deliveryAddress: "", receiverName: "", receiverPhone: "", notes: "" });
-    } catch (error: any) {
-      toast({ title: t("courier.error"), description: error.message || t("courier.errorDesc"), variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: t("courier.error"), description: getErrorMessage(error, t("courier.errorDesc")), variant: "destructive" });
     } finally {
       setIsSubmittingRequest(false);
     }
@@ -83,8 +91,8 @@ const CourierSection = () => {
       if (error) throw error;
       toast({ title: t("courier.partnerSuccess"), description: t("courier.partnerSuccessDesc") });
       setPartnerForm({ name: "", phone: "", address: "" });
-    } catch (error: any) {
-      toast({ title: t("courier.error"), description: error.message || t("courier.errorDesc"), variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: t("courier.error"), description: getErrorMessage(error, t("courier.errorDesc")), variant: "destructive" });
     } finally {
       setIsSubmittingPartner(false);
     }
@@ -97,9 +105,9 @@ const CourierSection = () => {
     try {
       const { data, error } = await supabase.rpc("lookup_courier_by_phone", { _phone: trackingPhone });
       if (error) throw error;
-      setTrackingResults(data || []);
-    } catch (error: any) {
-      toast({ title: t("courier.error"), description: error.message || t("courier.errorDesc"), variant: "destructive" });
+      setTrackingResults(Array.isArray(data) ? data as CourierTrackingResult[] : []);
+    } catch (error: unknown) {
+      toast({ title: t("courier.error"), description: getErrorMessage(error, t("courier.errorDesc")), variant: "destructive" });
     } finally {
       setIsTracking(false);
     }
@@ -117,12 +125,12 @@ const CourierSection = () => {
         setOtpInputs((prev) => { const n = { ...prev }; delete n[requestId]; return n; });
         // Refresh tracking
         const { data: refreshed } = await supabase.rpc("lookup_courier_by_phone", { _phone: trackingPhone });
-        setTrackingResults(refreshed || []);
+        setTrackingResults(Array.isArray(refreshed) ? refreshed as CourierTrackingResult[] : []);
       } else {
         toast({ title: t("courier.otpError"), description: t("courier.otpErrorDesc"), variant: "destructive" });
       }
-    } catch (error: any) {
-      toast({ title: t("courier.error"), description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: t("courier.error"), description: getErrorMessage(error, t("courier.errorDesc")), variant: "destructive" });
     } finally {
       setVerifyingOtp(null);
     }

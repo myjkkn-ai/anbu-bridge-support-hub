@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { User as AuthUser } from "@supabase/supabase-js";
 import {
   Heart, LogOut, Home, User, History, Package, AlertTriangle,
   Loader2, RefreshCw, Calendar, Phone, Mail,
@@ -33,7 +34,7 @@ const DonorDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t } = useLanguage();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [urgentNeeds, setUrgentNeeds] = useState<UrgentNeed[]>([]);
   const [isLoading, setIsLoading] = useState(true);

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { getErrorMessage } from "@/lib/errors";
 import { Heart, Loader2, Eye, EyeOff, ArrowLeft, Shield, Users, HandHeart } from "lucide-react";
 
 type AuthMode = "login" | "signup";
@@ -63,8 +64,8 @@ const Login = () => {
         redirect_uri: window.location.origin,
       });
       if (error) throw error;
-    } catch (error: any) {
-      toast({ title: t("login.error"), description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: t("login.error"), description: getErrorMessage(error, t("login.error")), variant: "destructive" });
       setIsGoogleLoading(false);
     }
   };
@@ -83,8 +84,8 @@ const Login = () => {
       if (error) throw error;
       toast({ title: t("reset.emailSent"), description: t("reset.emailSentDesc") });
       setForgotMode(false);
-    } catch (error: any) {
-      toast({ title: t("login.error"), description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: t("login.error"), description: getErrorMessage(error, t("login.error")), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -109,8 +110,8 @@ const Login = () => {
         if (error) throw error;
         toast({ title: t("login.signupSuccess"), description: t("login.checkEmail") });
       }
-    } catch (error: any) {
-      toast({ title: t("login.error"), description: error.message, variant: "destructive" });
+    } catch (error: unknown) {
+      toast({ title: t("login.error"), description: getErrorMessage(error, t("login.error")), variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
