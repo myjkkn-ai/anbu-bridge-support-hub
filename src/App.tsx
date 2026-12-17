@@ -19,6 +19,9 @@ import BlackThunderTrip from "./pages/BlackThunderTrip";
 import AnnualDayEvent from "./pages/AnnualDayEvent";
 import SportsDayEvent from "./pages/SportsDayEvent";
 import AIChat from "./pages/AIChat";
+import SupportModule from "./pages/SupportModule";
+import ContentReader from "./pages/ContentReader";
+import AdminFacilityManager from "./pages/AdminFacilityManager";
 
 const queryClient = new QueryClient();
 
@@ -38,10 +41,13 @@ const App = () => (
             <Route path="/admin-auth" element={<Navigate to="/login" replace />} />
             <Route path="/donor-auth" element={<Navigate to="/login" replace />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/facilities" element={<AdminFacilityManager />} />
             <Route path="/donor-dashboard" element={<DonorDashboard />} />
             <Route path="/needs" element={<NeedsBoard />} />
             <Route path="/facilities/:facilityId" element={<FacilityDetail />} />
             <Route path="/chat" element={<AIChat />} />
+            <Route path="/support/:moduleKey" element={<SupportModule />} />
+            <Route path="/support/:moduleKey/read/:contentId" element={<ContentReader />} />
             <Route path="/chat/:threadId" element={<AIChat />} />
             <Route path="/events/childrens-day" element={<ChildrensDayEvent />} />
             <Route path="/events/pongal" element={<PongalEvent />} />

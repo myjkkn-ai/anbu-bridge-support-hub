@@ -307,6 +307,145 @@ export type Database = {
           },
         ]
       }
+      facility_content: {
+        Row: {
+          body: string
+          content_type: string
+          created_at: string
+          created_by: string | null
+          id: string
+          image_url: string | null
+          is_published: boolean
+          metadata: NonNullable<Json>
+          module_key: string
+          parent_id: string | null
+          position: number
+          summary: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          content_type: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          metadata?: NonNullable<Json>
+          module_key: string
+          parent_id?: string | null
+          position?: number
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          content_type?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          metadata?: NonNullable<Json>
+          module_key?: string
+          parent_id?: string | null
+          position?: number
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "facility_content_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "facility_content"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      facility_requests: {
+        Row: {
+          admin_notes: string
+          category: string
+          created_at: string
+          details: string
+          document_path: string | null
+          id: string
+          module_key: string
+          request_type: string
+          requester_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string
+          category?: string
+          created_at?: string
+          details?: string
+          document_path?: string | null
+          id?: string
+          module_key: string
+          request_type: string
+          requester_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string
+          category?: string
+          created_at?: string
+          details?: string
+          document_path?: string | null
+          id?: string
+          module_key?: string
+          request_type?: string
+          requester_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      library_bookmarks: {
+        Row: {
+          content_id: string
+          created_at: string
+          id: string
+          progress_percent: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_id: string
+          created_at?: string
+          id?: string
+          progress_percent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content_id?: string
+          created_at?: string
+          id?: string
+          progress_percent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_bookmarks_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "facility_content"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orphanages: {
         Row: {
           address: string

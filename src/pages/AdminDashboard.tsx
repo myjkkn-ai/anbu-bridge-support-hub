@@ -280,6 +280,10 @@ const AdminDashboard = () => {
               </div>
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2">
+              <Button variant="outline" size="sm" onClick={() => navigate("/admin/facilities")}>
+                <Package className="w-4 h-4" />
+                <span className="hidden sm:inline ml-1">Facility content</span>
+              </Button>
               <Button variant="outline" size="sm" onClick={() => navigate("/")}>
                 <Home className="w-4 h-4" />
                 <span className="hidden sm:inline ml-1">முகப்பு</span>

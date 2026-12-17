@@ -5,4 +5,4 @@
 - Keep UPI recipient details and payment URI construction in `src/lib/upi.ts`, so QR codes and payment actions always use the same verified recipient.
 - Store donor photos only in the private `donor-documents` bucket under user-specific folders, so images remain available only to the donor and administrators.
 - Create administrator submission alerts through database triggers in `admin_notifications`, so every supported form source is recorded consistently.
-- Keep AI chat threads and their messages scoped to the authenticated owner, so each account can access only its own conversation history.
+- Keep AI chat threads and their messages scoped to the authenticated owner, so each account can access only its own conversation history.- Keep the six support modules on the shared facility-content and facility-requests data model, so published information and private request tracking stay consistent across Books, Clothes, Medical Aid, Toys, Food Items, and Financial Aid.

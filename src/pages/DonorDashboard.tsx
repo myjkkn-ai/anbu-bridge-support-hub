@@ -18,6 +18,9 @@ interface UrgentNeed {
   id: string; title: string; description: string; category: string; quantity_needed: number;
   quantity_fulfilled: number; priority: string; status: string; created_at: string; orphanage_id: string;
 }
+interface FacilityRequest {
+  id: string; module_key: string; request_type: string; category: string; details: string; status: string; admin_notes: string; created_at: string;
+}
 
 const priorityColors: Record<string, string> = {
   critical: "bg-destructive/10 text-destructive border-destructive/30",
@@ -37,8 +40,9 @@ const DonorDashboard = () => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [urgentNeeds, setUrgentNeeds] = useState<UrgentNeed[]>([]);
+  const [facilityRequests, setFacilityRequests] = useState<FacilityRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"overview" | "history" | "needs">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "history" | "needs" | "requests">("overview");
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -56,12 +60,14 @@ const DonorDashboard = () => {
 
   const fetchData = async (userId: string) => {
     setIsLoading(true);
-    const [donationsRes, needsRes] = await Promise.all([
+    const [donationsRes, needsRes, requestsRes] = await Promise.all([
       supabase.from("donations").select("*").eq("donor_user_id", userId).order("created_at", { ascending: false }),
       supabase.from("urgent_needs").select("*").eq("status", "active").order("created_at", { ascending: false }),
+      supabase.from("facility_requests").select("id,module_key,request_type,category,details,status,admin_notes,created_at").eq("requester_id", userId).order("created_at", { ascending: false }),
     ]);
     setDonations(donationsRes.data || []);
     setUrgentNeeds(needsRes.data || []);
+    setFacilityRequests(requestsRes.data || []);
     setIsLoading(false);
   };
 
@@ -143,6 +149,7 @@ const DonorDashboard = () => {
             { key: "overview" as const, icon: User, label: t("donor.dashboard.tabOverview") },
             { key: "history" as const, icon: History, label: t("donor.dashboard.tabHistory") },
             { key: "needs" as const, icon: AlertTriangle, label: t("donor.dashboard.tabNeeds") },
+            { key: "requests" as const, icon: Package, label: "My Requests" },
           ].map((tab) => (
             <Button key={tab.key} variant={activeTab === tab.key ? "default" : "outline"} size="sm" onClick={() => setActiveTab(tab.key)} className="flex-1 text-xs sm:text-sm h-9 sm:h-10">
               <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1" /> <span className="truncate">{tab.label}</span>
@@ -222,6 +229,27 @@ const DonorDashboard = () => {
                       </div>
                     ))}
                   </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === "requests" && (
+              <div className="bg-card rounded-xl sm:rounded-2xl border border-border overflow-hidden">
+                <div className="p-3 sm:p-4 border-b border-border">
+                  <h3 className="font-semibold text-foreground text-sm sm:text-base">My Facility Requests</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">Only you and administrators can view these requests.</p>
+                </div>
+                {facilityRequests.length === 0 ? (
+                  <div className="p-8 text-center"><Package className="w-10 h-10 text-muted-foreground/50 mx-auto mb-2" /><p className="text-sm text-muted-foreground">No facility requests yet.</p></div>
+                ) : (
+                  <div className="divide-y divide-border">{facilityRequests.map((request) => (
+                    <div key={request.id} className="p-3 sm:p-4">
+                      <div className="flex items-start justify-between gap-3"><div><p className="font-medium text-foreground text-sm capitalize">{request.module_key.replace(/-/g, " ")} · {request.request_type}</p><p className="mt-1 text-xs text-muted-foreground">{request.category || "General request"}</p></div><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{request.status.replace(/_/g, " ")}</span></div>
+                      {request.details && <p className="mt-2 text-sm text-muted-foreground">{request.details}</p>}
+                      {request.admin_notes && <p className="mt-2 rounded-lg bg-muted/50 p-2 text-xs text-foreground"><strong>Administrator update:</strong> {request.admin_notes}</p>}
+                      <p className="mt-2 text-[10px] text-muted-foreground">{formatDate(request.created_at)}</p>
+                    </div>
+                  ))}</div>
                 )}
               </div>
             )}

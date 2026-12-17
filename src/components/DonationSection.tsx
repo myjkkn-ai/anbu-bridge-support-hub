@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Heart, BookOpen, Shirt, Stethoscope, Wallet, Gift } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Link } from "react-router-dom";
 
 interface DonationSectionProps {
   onDonateClick?: () => void;
@@ -10,12 +11,12 @@ const DonationSection = ({ onDonateClick }: DonationSectionProps) => {
   const { t } = useLanguage();
 
   const donationTypes = [
-    { icon: Wallet, titleKey: "donate.financial", descKey: "donate.financial.desc" },
-    { icon: BookOpen, titleKey: "donate.books", descKey: "donate.books.desc" },
-    { icon: Shirt, titleKey: "donate.clothes", descKey: "donate.clothes.desc" },
-    { icon: Stethoscope, titleKey: "donate.medical", descKey: "donate.medical.desc" },
-    { icon: Gift, titleKey: "donate.toys", descKey: "donate.toys.desc" },
-    { icon: Heart, titleKey: "donate.foodItems", descKey: "donate.foodItems.desc" },
+    { icon: Wallet, titleKey: "donate.financial", descKey: "donate.financial.desc", modulePath: "/support/financial-aid" },
+    { icon: BookOpen, titleKey: "donate.books", descKey: "donate.books.desc", modulePath: "/support/books" },
+    { icon: Shirt, titleKey: "donate.clothes", descKey: "donate.clothes.desc", modulePath: "/support/clothes" },
+    { icon: Stethoscope, titleKey: "donate.medical", descKey: "donate.medical.desc", modulePath: "/support/medical-aid" },
+    { icon: Gift, titleKey: "donate.toys", descKey: "donate.toys.desc", modulePath: "/support/toys" },
+    { icon: Heart, titleKey: "donate.foodItems", descKey: "donate.foodItems.desc", modulePath: "/support/food-items" },
   ];
 
   return (
@@ -74,20 +75,17 @@ const DonationSection = ({ onDonateClick }: DonationSectionProps) => {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {donationTypes.map((type, index) => (
-              <div
+              <Link
                 key={index}
-                onClick={() => type.titleKey === "donate.financial"
-                  ? document.getElementById('upi-donate')?.scrollIntoView({ behavior: 'smooth' })
-                  : onDonateClick?.()
-                }
-                className="group p-4 bg-card rounded-xl border border-border hover:border-primary/30 hover:shadow-soft transition-all duration-300 cursor-pointer"
+                to={type.modulePath}
+                className="group block p-4 bg-card rounded-xl border border-border hover:border-primary/30 hover:shadow-soft transition-all duration-300"
               >
                 <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
                   <type.icon className="w-6 h-6" />
                 </div>
                 <h4 className="font-semibold text-foreground text-sm mb-1">{t(type.titleKey)}</h4>
                 <p className="text-xs text-muted-foreground">{t(type.descKey)}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
