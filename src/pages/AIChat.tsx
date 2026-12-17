@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { MessageCircleHeart, Plus, Send, LogIn, HeartHandshake } from "lucide-react";
@@ -39,6 +39,10 @@ type StreamingMessage = {
   isLoading: boolean;
 };
 
+const focusChatComposer = () => {
+  document.querySelector<HTMLTextAreaElement>("textarea[aria-label='AI உதவியாளருக்கு ஒரு செய்தி எழுதுங்கள்']")?.focus();
+};
+
 const fetchThreads = async (): Promise<ChatThread[]> => {
   const { data, error } = await supabase
     .from("ai_chat_threads")
@@ -65,8 +69,7 @@ const AIChat = () => {
   const { toast } = useToast();
   const [userId, setUserId] = useState<string | null>(null);
   const [streaming, setStreaming] = useState<StreamingMessage | null>(null);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
+  const [pendingUserMessage, setPendingUserMessage] = useState<ChatMessage | null>(null);
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setUserId(session?.user.id ?? null));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
@@ -110,12 +113,20 @@ const AIChat = () => {
     [threadsQuery.data, threadId]
   );
 
+  const displayedMessages = useMemo(() => {
+    const messages = messagesQuery.data ?? [];
+    if (pendingUserMessage && !messages.some((message) => message.id === pendingUserMessage.id)) {
+      return [...messages, pendingUserMessage];
+    }
+    return messages;
+  }, [messagesQuery.data, pendingUserMessage]);
+
   useEffect(() => {
     if (userId && !threadId && !createThread.isPending) createThread.mutate();
   }, [userId, threadId, createThread]);
 
   useEffect(() => {
-    textareaRef.current?.focus();
+    focusChatComposer();
   }, [threadId, streaming]);
 
   const sendMessage = async (text: string) => {
@@ -136,6 +147,7 @@ const AIChat = () => {
       ...current,
       userMessage as ChatMessage,
     ]);
+    setPendingUserMessage(userMessage as ChatMessage);
     if ((messagesQuery.data?.length ?? 0) === 0) {
       await supabase
         .from("ai_chat_threads")
@@ -192,7 +204,9 @@ const AIChat = () => {
       });
     } finally {
       setStreaming(null);
-      textareaRef.current?.focus();
+      setPendingUserMessage(null);
+      queryClient.invalidateQueries({ queryKey: ["ai-chat-messages", threadId] });
+      focusChatComposer();
     }
   };
 
@@ -219,7 +233,7 @@ const AIChat = () => {
   return (
     <main className="min-h-screen bg-background p-3 sm:p-5">
       <section className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-6xl overflow-hidden rounded-3xl border border-border bg-card shadow-card">
-        <aside className="flex w-52 shrink-0 flex-col border-r border-border bg-muted/40 p-3 sm:w-64">
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-muted/40 p-3 md:flex">
           <div className="mb-5 flex items-center gap-2 px-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl gradient-hero">
               <HeartHandshake className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
@@ -229,7 +243,7 @@ const AIChat = () => {
               <p className="text-xs text-muted-foreground">AI உதவி</p>
             </div>
           </div>
-          <Button className="w-full justify-start" variant="outline" onClick={() => createThread.mutate()} disabled={createThread.isPending}>
+          <Button aria-label="புதிய உரையாடலை தொடங்குங்கள்" className="w-full justify-start" variant="outline" onClick={() => createThread.mutate()} disabled={createThread.isPending}>
             <Plus className="h-4 w-4" /> புதிய உரையாடல்
           </Button>
           <div className="mt-5 flex-1 space-y-1 overflow-y-auto">
@@ -248,11 +262,28 @@ const AIChat = () => {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center gap-3 border-b border-border px-5 py-4">
-            <MessageCircleHeart className="h-6 w-6 text-primary" aria-hidden="true" />
-            <div>
-              <h1 className="font-semibold text-foreground">{activeThread?.title ?? "புதிய உரையாடல்"}</h1>
-              <p className="text-xs text-muted-foreground">அன்பு இல்லம் பற்றி கேளுங்கள்</p>
+          <header className="border-b border-border px-5 py-4">
+            <div className="flex items-center gap-3">
+              <MessageCircleHeart className="h-6 w-6 text-primary" aria-hidden="true" />
+              <div>
+                <h1 className="font-semibold text-foreground">{activeThread?.title ?? "புதிய உரையாடல்"}</h1>
+                <p className="text-xs text-muted-foreground">அன்பு இல்லம் பற்றி கேளுங்கள்</p>
+              </div>
+            </div>
+            <div className="mt-3 flex w-full gap-2 overflow-x-auto pb-1 md:hidden">
+              <Button aria-label="புதிய உரையாடலை தொடங்குங்கள்" className="shrink-0" variant="outline" onClick={() => createThread.mutate()} disabled={createThread.isPending}>
+                <Plus className="h-4 w-4" /> புதியது
+              </Button>
+              {threadsQuery.data?.map((thread) => (
+                <button
+                  key={thread.id}
+                  type="button"
+                  onClick={() => navigate(`/chat/${thread.id}`)}
+                  className={`shrink-0 rounded-lg px-3 py-2 text-sm transition-colors ${thread.id === threadId ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}
+                >
+                  <span className="block max-w-36 truncate">{thread.title}</span>
+                </button>
+              ))}
             </div>
           </header>
 
@@ -262,7 +293,7 @@ const AIChat = () => {
                 <p className="text-sm text-muted-foreground">உரையாடலைத் திறக்கிறது…</p>
               ) : !activeThread && threadId ? (
                 <ConversationEmptyState title="இந்த உரையாடல் கிடைக்கவில்லை" description="புதிய உரையாடலைத் தொடங்குங்கள்." />
-              ) : (messagesQuery.data?.length ?? 0) === 0 && !streaming ? (
+              ) : displayedMessages.length === 0 && !streaming ? (
                 <ConversationEmptyState
                   title="வணக்கம்! நான் அன்பு இல்லம் உதவியாளர்."
                   description="நன்கொடை, தன்னார்வ சேவை, அவசரத் தேவைகள் அல்லது தொடர்பு குறித்து கேளுங்கள்."
@@ -270,7 +301,7 @@ const AIChat = () => {
                 />
               ) : (
                 <>
-                  {messagesQuery.data?.map((message) => (
+                  {displayedMessages.map((message) => (
                     <Message key={message.id} from={message.role}>
                       <MessageContent>
                         <MessageResponse>{message.content}</MessageResponse>
@@ -292,7 +323,7 @@ const AIChat = () => {
 
           <div className="border-t border-border p-4">
             <PromptInput onSubmit={({ text }) => sendMessage(text)}>
-              <PromptInputTextarea ref={textareaRef} aria-label="AI உதவியாளருக்கு ஒரு செய்தி எழுதுங்கள்" placeholder="அன்பு இல்லம் பற்றி கேளுங்கள்…" />
+              <PromptInputTextarea aria-label="AI உதவியாளருக்கு ஒரு செய்தி எழுதுங்கள்" placeholder="அன்பு இல்லம் பற்றி கேளுங்கள்…" />
               <PromptInputFooter className="justify-end">
                 <PromptInputSubmit status={streaming ? "streaming" : "ready"} disabled={!activeThread || Boolean(streaming)}>
                   <Send className="h-4 w-4" />

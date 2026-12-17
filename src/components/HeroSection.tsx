@@ -76,7 +76,7 @@ const HeroSection = ({ onDonateClick }: HeroSectionProps) => {
             </div>
           </div>
 
-          <div className="relative hidden lg:block">
+          <div className="relative hidden lg:block pointer-events-none">
             <div className="relative w-full aspect-square max-w-lg mx-auto">
               <div className="absolute inset-0 rounded-full gradient-hero opacity-20 animate-pulse-soft" />
               <div className="absolute top-10 left-10 p-4 bg-card rounded-2xl shadow-card animate-float">
