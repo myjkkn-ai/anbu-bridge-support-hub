@@ -108,6 +108,7 @@ export type Database = {
       }
       contact_messages: {
         Row: {
+          application_details: Json | null
           created_at: string
           email: string | null
           id: string
@@ -118,6 +119,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          application_details?: Json | null
           created_at?: string
           email?: string | null
           id?: string
@@ -127,6 +129,7 @@ export type Database = {
           service_key?: string | null
         }
         Update: {
+          application_details?: Json | null
           created_at?: string
           email?: string | null
           id?: string

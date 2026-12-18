@@ -113,6 +113,13 @@
       "when": 1797576231035,
       "tag": "0015_add_service_enquiry_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797576823829,
+      "tag": "0016_store_assistance_application_details",
+      "breakpoints": true
     }
   ]
 }

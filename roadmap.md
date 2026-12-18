@@ -8,4 +8,3 @@
 - [ ] Add administrator image upload for approved public facility imagery once the workspace permits a public media bucket or a signed-image delivery route.
 - [ ] Replace the illustrative facility galleries with approved real Helping Hearts photographs when they are supplied.
 - [ ] Confirm the current availability and eligibility criteria for each public service topic, then replace the service-page guidance with administrator-approved service details.
-- [ ] Finish the dynamic four-card volunteer/application fields after the owner confirms whether the existing volunteer form should remain a volunteer registration or become an assistance application.
