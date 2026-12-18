@@ -169,6 +169,27 @@
     background-image: linear-gradient(110deg, hsl(2 78% 95% / 0.78), hsl(var(--background) / 0.72));
   }
 
+  .home-sections .bg-card {
+    background-color: hsl(32 34% 92% / 0.94);
+    box-shadow: 0 10px 24px -18px hsl(25 30% 15% / 0.42);
+  }
+
+  .home-sections > section:nth-child(4n + 1) .bg-card {
+    background-color: hsl(145 26% 88% / 0.96);
+  }
+
+  .home-sections > section:nth-child(4n + 2) .bg-card {
+    background-color: hsl(212 40% 89% / 0.96);
+  }
+
+  .home-sections > section:nth-child(4n + 3) .bg-card {
+    background-color: hsl(48 58% 88% / 0.96);
+  }
+
+  .home-sections > section:nth-child(4n) .bg-card {
+    background-color: hsl(2 42% 90% / 0.96);
+  }
+
   .gradient-hero {
     background: var(--gradient-hero);
   }
