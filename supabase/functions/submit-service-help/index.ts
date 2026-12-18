@@ -1,7 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { notifyOwner } from "npm:@lovable.dev/email-js@0.12.0";
 import { z } from "npm:zod@3.24.2";
 
 const serviceKeys = ["education", "healthcare", "food", "shelter", "protection", "mental-health"] as const;
@@ -67,8 +66,9 @@ serve(async (req) => {
   }
 
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
-  if (!serviceRoleKey || !lovableApiKey) return json({ error: "Submission service unavailable" }, 503);
+  const adminEmail = Deno.env.get("ADMIN_EMAIL");
+  const resendApiKey = Deno.env.get("RESEND_API_KEY");
+  if (!serviceRoleKey || !adminEmail || !resendApiKey) return json({ error: "Submission service unavailable" }, 503);
 
   const application = assistanceApplication?.success ? assistanceApplication.data : null;
   const serviceRequest = serviceHelp.success ? serviceHelp.data : null;
@@ -95,15 +95,22 @@ serve(async (req) => {
 
   if (website) return json({ success: true }, 201);
 
-  const notification = await notifyOwner(
-    {
-      subject: application ? `New help application: ${applicationLabels[serviceKey as (typeof applicationServiceKeys)[number]]}` : `New service help request: ${serviceLabels[serviceKey as (typeof serviceKeys)[number]]}`,
-      text: `${application ? "Help application" : "Service help request"}: ${application ? applicationLabels[serviceKey as (typeof applicationServiceKeys)[number]] : serviceLabels[serviceKey as (typeof serviceKeys)[number]]}\nName: ${name}\nPhone: ${phone}${application ? `\nLocation: ${application.location}` : `\nEmail: ${email ?? "Not provided"}`}\n\nDetails:\n${message}`,
-      ...(email ? { replyTo: email } : {}),
-    },
-    { apiKey: lovableApiKey, idempotencyKey: `service-help-${savedRequest.id}` },
-  );
+  const label = application
+    ? applicationLabels[serviceKey as (typeof applicationServiceKeys)[number]]
+    : serviceLabels[serviceKey as (typeof serviceKeys)[number]];
+  const emailResponse = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${resendApiKey}` },
+    body: JSON.stringify({
+      from: "Helping Hearts <onboarding@resend.dev>",
+      to: [adminEmail],
+      subject: application ? `New help application: ${label}` : `New service help request: ${label}`,
+      text: `${application ? "Help application" : "Service help request"}: ${label}\nName: ${name}\nPhone: ${phone}${application ? `\nLocation: ${application.location}` : `\nEmail: ${email ?? "Not provided"}`}\n\nDetails:\n${message}`,
+      ...(email ? { reply_to: email } : {}),
+    }),
+  }).catch(() => null);
 
-  console.log("owner notification", JSON.stringify(notification));
-  return json({ success: true, notificationSent: notification.sent }, 201);
+  const notificationSent = emailResponse?.ok ?? false;
+  console.log("help application email", JSON.stringify({ sent: notificationSent, requestId: savedRequest.id }));
+  return json({ success: true, notificationSent }, 201);
 });
