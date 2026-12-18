@@ -5,6 +5,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import {
+  helpApplicationStatusColors,
+  helpApplicationStatusLabels,
+  helpApplicationStatuses,
+  isHelpApplicationStatus,
+  manualHelpApplicationStatusOptions,
+  type HelpApplicationStatus,
+  type ManualHelpApplicationStatus,
+} from "@/lib/help-application-status";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -15,11 +24,13 @@ import {
   Shield, LogOut, Mail, Phone, User, Calendar, MessageSquare,
   Loader2, RefreshCw, Home, Search, Filter, Truck, Package,
   MapPin, UserPlus, Building2, AlertTriangle, Heart, Check, Image,
-  X as XIcon, ChevronDown, ChevronUp, Bell, CheckCheck, MessageCircleHeart, Star,
+  X as XIcon, ChevronDown, ChevronUp, Bell, CheckCheck, MessageCircleHeart, Star, ClipboardList,
 } from "lucide-react";
 
 interface ContactMessage {
   id: string; name: string; phone: string; email: string | null; message: string; created_at: string;
+  service_key: string | null; application_details: unknown;
+  application_status: string;
 }
 interface VisitorFeedback {
   id: string; name: string | null; email: string | null; rating: number; feedback: string; created_at: string;
@@ -63,7 +74,7 @@ const statusColors: Record<string, string> = {
   delivered: "bg-green-100 text-green-800",
 };
 
-type TabKey = "notifications" | "messages" | "feedback" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
+type TabKey = "notifications" | "messages" | "helpApplications" | "feedback" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
 type CourierStatus = "requested" | "accepted" | "picked_up" | "out_for_delivery" | "delivered";
 
 const AdminDashboard = () => {
@@ -84,6 +95,9 @@ const AdminDashboard = () => {
   const [showTabMenu, setShowTabMenu] = useState(false);
 
   const [messageSearch, setMessageSearch] = useState("");
+  const [applicationSearch, setApplicationSearch] = useState("");
+  const [applicationStatusFilter, setApplicationStatusFilter] = useState("all");
+  const [updatingApplicationId, setUpdatingApplicationId] = useState<string | null>(null);
   const [feedbackSearch, setFeedbackSearch] = useState("");
   const [volunteerSearch, setVolunteerSearch] = useState("");
   const [courierSearch, setCourierSearch] = useState("");
@@ -101,9 +115,16 @@ const AdminDashboard = () => {
     return true;
   };
 
+  const helpApplicationKeys = ["teaching", "cooking", "care", "counseling"];
+  const helpApplications = messages.filter((message) => helpApplicationKeys.includes(message.service_key || "") && message.application_details);
   const filteredMessages = messages.filter((m) => {
     const s = messageSearch.toLowerCase();
-    return (m.name.toLowerCase().includes(s) || m.phone.includes(s) || m.email?.toLowerCase().includes(s) || m.message.toLowerCase().includes(s)) && filterByDate(m.created_at);
+    return !m.application_details && (m.name.toLowerCase().includes(s) || m.phone.includes(s) || m.email?.toLowerCase().includes(s) || m.message.toLowerCase().includes(s)) && filterByDate(m.created_at);
+  });
+  const filteredApplications = helpApplications.filter((application) => {
+    const search = applicationSearch.toLowerCase();
+    return (application.name.toLowerCase().includes(search) || application.phone.includes(search) || application.service_key?.includes(search)) &&
+      (applicationStatusFilter === "all" || application.application_status === applicationStatusFilter) && filterByDate(application.created_at);
   });
   const filteredFeedback = feedbackEntries.filter((entry) => {
     const s = feedbackSearch.toLowerCase();
@@ -186,6 +207,22 @@ const AdminDashboard = () => {
     setDonationRecords(data || []);
   };
 
+  const applicationServiceLabels: Record<string, string> = {
+    teaching: "கல்வி உதவி", cooking: "உணவு உதவி", care: "பராமரிப்பு", counseling: "ஆலோசனை",
+  };
+
+  const updateApplicationStatus = async (id: string, application_status: ManualHelpApplicationStatus) => {
+    setUpdatingApplicationId(id);
+    const { error } = await supabase.from("contact_messages").update({ application_status }).eq("id", id);
+    setUpdatingApplicationId(null);
+    if (error) {
+      toast({ title: "விண்ணப்ப நிலையைப் புதுப்பிக்க முடியவில்லை", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "விண்ணப்ப நிலை புதுப்பிக்கப்பட்டது" });
+    fetchMessages();
+  };
+
   const updateOrphanageStatus = async (id: string, verification_status: string) => {
     const is_verified = verification_status === "approved";
     const { error } = await supabase.from("orphanages").update({ verification_status, is_verified, updated_at: new Date().toISOString() }).eq("id", id);
@@ -259,7 +296,8 @@ const AdminDashboard = () => {
   const unreadNotificationCount = notifications.filter((notification) => !notification.read_at).length;
   const tabs = [
     { key: "notifications" as TabKey, icon: Bell, label: "அறிவிப்புகள்", count: unreadNotificationCount },
-    { key: "messages" as TabKey, icon: MessageSquare, label: "செய்திகள்", count: messages.length },
+    { key: "messages" as TabKey, icon: MessageSquare, label: "செய்திகள்", count: filteredMessages.length },
+    { key: "helpApplications" as TabKey, icon: ClipboardList, label: "உதவி விண்ணப்பங்கள்", count: helpApplications.length },
     { key: "feedback" as TabKey, icon: MessageCircleHeart, label: "கருத்துகள்", count: feedbackEntries.length },
     { key: "volunteers" as TabKey, icon: User, label: "தன்னார்வலர்கள்", count: volunteers.length },
     { key: "couriers" as TabKey, icon: Truck, label: "கூரியர்கள்", count: courierRequests.length },
@@ -313,7 +351,8 @@ const AdminDashboard = () => {
         <div className="flex gap-2 sm:gap-3 mb-4 sm:mb-6 overflow-x-auto pb-2 -mx-3 px-3 sm:mx-0 sm:px-0">
           {[
             { icon: Bell, count: unreadNotificationCount, label: "புதிய அறிவிப்புகள்", color: "text-destructive" },
-            { icon: MessageSquare, count: messages.length, label: "செய்திகள்", color: "text-primary" },
+            { icon: MessageSquare, count: filteredMessages.length, label: "செய்திகள்", color: "text-primary" },
+            { icon: ClipboardList, count: helpApplications.length, label: "உதவி விண்ணப்பங்கள்", color: "text-secondary" },
             { icon: MessageCircleHeart, count: feedbackEntries.length, label: "கருத்துகள்", color: "text-accent" },
             { icon: User, count: volunteers.length, label: "தன்னார்வலர்கள்", color: "text-secondary" },
             { icon: Truck, count: courierRequests.length, label: "கூரியர்கள்", color: "text-accent" },
@@ -464,6 +503,78 @@ const AdminDashboard = () => {
                     <p className="text-foreground text-sm bg-muted/50 rounded-lg p-2.5">{msg.message}</p>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "helpApplications" && (
+          <div className="bg-card rounded-xl sm:rounded-2xl border border-border overflow-hidden">
+            <div className="p-3 sm:p-4 border-b border-border space-y-3">
+              <div>
+                <h2 className="font-semibold text-foreground text-sm sm:text-base">உதவி விண்ணப்பங்கள்</h2>
+                <p className="mt-1 text-xs text-muted-foreground">ஒவ்வொரு உதவி விண்ணப்பத்தின் தனிப்பட்ட விவரங்களும் அதன் தற்போதைய நிலையும் இங்கே பாதுகாப்பாகக் காட்டப்படும்.</p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input aria-label="உதவி விண்ணப்பங்களைத் தேடுங்கள்" placeholder="பெயர், தொலைபேசி அல்லது சேவை..." value={applicationSearch} onChange={(e) => setApplicationSearch(e.target.value)} className="pl-10 h-10" />
+                </div>
+                <Select value={applicationStatusFilter} onValueChange={setApplicationStatusFilter}>
+                  <SelectTrigger className="w-full sm:w-[190px] h-10"><Filter className="w-4 h-4 mr-2" /><SelectValue placeholder="நிலை" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">அனைத்து நிலைகள்</SelectItem>
+                    {helpApplicationStatuses.map((status) => <SelectItem key={status} value={status}>{helpApplicationStatusLabels[status]}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {isLoading ? (
+              <div className="p-8 text-center"><Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" /></div>
+            ) : filteredApplications.length === 0 ? (
+              <div className="p-8 text-center"><ClipboardList className="w-10 h-10 text-muted-foreground/50 mx-auto mb-2" /><p className="text-sm text-muted-foreground">உதவி விண்ணப்பங்கள் இல்லை</p></div>
+            ) : (
+              <div className="divide-y divide-border">
+                {filteredApplications.map((application) => {
+                  const detailRecord = application.application_details && typeof application.application_details === "object" && !Array.isArray(application.application_details)
+                    ? application.application_details as Record<string, unknown>
+                    : {};
+                  const details = Object.entries(detailRecord).filter(([key]) => !["serviceKey", "applicationKind", "name", "phone", "message"].includes(key));
+                  const status = isHelpApplicationStatus(application.application_status) ? application.application_status : "pending";
+                  return (
+                    <div key={application.id} className="p-3 sm:p-4 hover:bg-muted/30 transition-colors space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-medium text-foreground text-sm">{application.name}</span>
+                            <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full">{applicationServiceLabels[application.service_key || ""] || application.service_key}</span>
+                            <span className={`px-2 py-0.5 text-xs rounded-full ${helpApplicationStatusColors[status]}`}>{helpApplicationStatusLabels[status]}</span>
+                          </div>
+                          <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{application.phone}</span>
+                            {application.email && <span className="flex items-center gap-1"><Mail className="w-3 h-3" />{application.email}</span>}
+                            <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(application.created_at)}</span>
+                          </div>
+                        </div>
+                      </div>
+                      {details.length > 0 && <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {details.map(([key, value]) => <div key={key} className="bg-muted/50 rounded-lg p-2.5"><dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{key.replace(/([A-Z])/g, " $1")}</dt><dd className="mt-1 text-sm text-foreground break-words">{String(value)}</dd></div>)}
+                      </dl>}
+                      {application.message && <p className="text-foreground text-sm bg-muted/50 rounded-lg p-2.5 whitespace-pre-wrap">{application.message}</p>}
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                        <Select value={status} onValueChange={(value) => {
+                          if (value !== "otp_sent") updateApplicationStatus(application.id, value as ManualHelpApplicationStatus);
+                        }} disabled={updatingApplicationId === application.id}>
+                          <SelectTrigger aria-label={`${application.name} விண்ணப்ப நிலை`} className="w-full sm:w-[235px] h-9 text-sm"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {helpApplicationStatuses.map((option) => <SelectItem key={option} value={option} disabled={!manualHelpApplicationStatusOptions.includes(option as ManualHelpApplicationStatus)}>{helpApplicationStatusLabels[option]}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                        {updatingApplicationId === application.id ? <Loader2 className="w-4 h-4 animate-spin text-primary" /> : <p className="text-[11px] text-muted-foreground">OTP sent is reserved for an authorised verification service.</p>}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
