@@ -6,6 +6,7 @@ import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import GlobalSearch from "@/components/GlobalSearch";
+import { guestSessionEvent, isGuestMode } from "@/lib/guest-session";
 
 interface HeaderProps {
   onDonateClick?: () => void;
@@ -14,17 +15,25 @@ interface HeaderProps {
 const Header = ({ onDonateClick }: HeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
   const { t } = useLanguage();
   const navigate = useNavigate();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setIsLoggedIn(!!session?.user);
+      setIsGuest(!session?.user && isGuestMode());
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
       setIsLoggedIn(!!session?.user);
+      setIsGuest(!session?.user && isGuestMode());
     });
-    return () => subscription.unsubscribe();
+    const updateGuestStatus = () => setIsGuest(isGuestMode());
+    window.addEventListener(guestSessionEvent, updateGuestStatus);
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener(guestSessionEvent, updateGuestStatus);
+    };
   }, []);
 
   // Close menu on route change / scroll
@@ -87,9 +96,10 @@ const Header = ({ onDonateClick }: HeaderProps) => {
           <div className="hidden lg:flex items-center gap-2">
             <LanguageSwitcher />
             <GlobalSearch />
+            {isGuest && <span className="text-xs font-medium text-muted-foreground px-2 py-1 rounded-full bg-muted">Guest</span>}
             <Button variant="outline" size="sm" onClick={() => navigate(isLoggedIn ? "/donor-dashboard" : "/login")}>
               <User className="w-4 h-4" />
-              {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
+              {isLoggedIn ? t("nav.dashboard") : isGuest ? "Sign in" : t("nav.login")}
             </Button>
             <Button variant="outline" size="sm" onClick={() => navigate("/chat")}>
               <MessageCircleHeart className="w-4 h-4" />
@@ -150,6 +160,7 @@ const Header = ({ onDonateClick }: HeaderProps) => {
               <div className="px-1 pb-2">
                 <GlobalSearch />
               </div>
+              {isGuest && <p className="px-3 text-xs text-muted-foreground">Browsing as Guest — sign in for account-only features.</p>}
               <Button
                 variant="outline"
                 size="lg"
@@ -160,7 +171,7 @@ const Header = ({ onDonateClick }: HeaderProps) => {
                 }}
               >
                 <LogIn className="w-4 h-4" />
-                {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
+                {isLoggedIn ? t("nav.dashboard") : isGuest ? "Sign in" : t("nav.login")}
               </Button>
               <Button
                 variant="outline"

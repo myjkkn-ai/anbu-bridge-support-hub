@@ -519,6 +519,37 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          account_type: string
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_type?: string
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_type?: string
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       site_visits: {
         Row: {
           id: string

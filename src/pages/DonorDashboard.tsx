@@ -117,6 +117,10 @@ const DonorDashboard = () => {
                 <Home className="w-4 h-4" />
                 <span className="hidden sm:inline ml-1">{t("donor.dashboard.home")}</span>
               </Button>
+              <Button variant="outline" size="sm" onClick={() => navigate("/profile")}>
+                <User className="w-4 h-4" />
+                <span className="hidden sm:inline ml-1">Profile</span>
+              </Button>
               <Button variant="outline" size="sm" onClick={handleLogout}>
                 <LogOut className="w-4 h-4" />
                 <span className="hidden sm:inline ml-1">{t("donor.dashboard.logout")}</span>

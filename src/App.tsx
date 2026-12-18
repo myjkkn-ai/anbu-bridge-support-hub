@@ -24,6 +24,7 @@ import SupportModule from "./pages/SupportModule";
 import ContentReader from "./pages/ContentReader";
 import AdminFacilityManager from "./pages/AdminFacilityManager";
 import CourierModule from "./pages/CourierModule";
+import Profile from "./pages/Profile";
 
 const queryClient = new QueryClient();
 
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/facilities" element={<AdminFacilityManager />} />
             <Route path="/donor-dashboard" element={<DonorDashboard />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/needs" element={<NeedsBoard />} />
             <Route path="/facilities/:facilityId" element={<FacilityDetail />} />
             <Route path="/services/:serviceId" element={<ServiceDetail />} />
