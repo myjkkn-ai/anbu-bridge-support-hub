@@ -111,6 +111,10 @@ serve(async (req) => {
   }).catch(() => null);
 
   const notificationSent = emailResponse?.ok ?? false;
-  console.log("help application email", JSON.stringify({ sent: notificationSent, requestId: savedRequest.id }));
+  console.log("help application email", JSON.stringify({
+    sent: notificationSent,
+    status: emailResponse?.status ?? null,
+    requestId: savedRequest.id,
+  }));
   return json({ success: true, notificationSent }, 201);
 });
