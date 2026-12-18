@@ -24,7 +24,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background confetti-bg">
       <Header onDonateClick={openUpiDonation} />
-      <main>
+      <main className="home-sections">
         <HeroSection onDonateClick={openUpiDonation} />
         <ServicesSection />
         <FacilitiesSection />
