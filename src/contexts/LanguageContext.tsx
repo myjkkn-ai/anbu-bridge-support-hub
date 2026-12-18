@@ -207,6 +207,13 @@ const translations: Translations = {
   "upi.copiedDesc": { ta: "UPI ID நகலெடுக்கப்பட்டது", en: "UPI ID copied", hi: "UPI ID कॉपी की गई" },
   "upi.enterAmount": { ta: "தொகையை உள்ளிடவும்", en: "Enter amount", hi: "राशि दर्ज करें" },
   "upi.enterAmountDesc": { ta: "தயவுசெய்து தான தொகையை உள்ளிடவும்", en: "Please enter the donation amount", hi: "कृपया दान राशि दर्ज करें" },
+  "upi.invalidAmount": { ta: "சரியான தொகையை உள்ளிடவும்", en: "Enter a valid amount", hi: "मान्य राशि दर्ज करें" },
+  "upi.invalidAmountDesc": { ta: "தொகை 0-ஐ விட அதிகமாகவும், இரண்டு தசம இடங்கள் வரை மட்டுமே இருக்கவும் வேண்டும்.", en: "Use an amount greater than zero with no more than two decimal places.", hi: "शून्य से अधिक और अधिकतम दो दशमलव स्थान वाली राशि दर्ज करें।" },
+  "upi.startFailed": { ta: "பணம் செலுத்துதலைத் தொடங்க முடியவில்லை", en: "Could not start the payment", hi: "भुगतान शुरू नहीं हो सका" },
+  "upi.startFailedDesc": { ta: "பாதுகாப்பாகப் பதிவு செய்ய முடியவில்லை. சில நிமிடங்கள் கழித்து மீண்டும் முயற்சிக்கவும்.", en: "The payment start could not be recorded safely. Please try again in a few minutes.", hi: "भुगतान शुरू होने का रिकॉर्ड सुरक्षित रूप से नहीं बनाया जा सका। कुछ मिनट बाद पुनः प्रयास करें।" },
+  "upi.openingApp": { ta: "UPI app திறக்கிறது...", en: "Opening UPI app...", hi: "UPI ऐप खुल रहा है..." },
+  "upi.declineHelpTitle": { ta: "பணம் நிராகரிக்கப்பட்டதா?", en: "Was the payment declined?", hi: "क्या भुगतान अस्वीकार हो गया?" },
+  "upi.declineHelp": { ta: "FamX அல்லது உங்கள் UPI app பாதுகாப்பு காரணமாக மறுத்தால், அதை மாற்ற முடியாது. Pending என இருந்தால் மீண்டும் செலுத்த வேண்டாம். நிராகரிக்கப்பட்டது அல்லது ரத்து செய்யப்பட்டது எனக் காட்டினால் மட்டுமே வேறு ஆதரிக்கப்படும் UPI app அல்லது வங்கி கணக்கில் முயற்சிக்கவும். உதவிக்கு உங்கள் வங்கியைத் தொடர்புகொள்ளவும்.", en: "If FamX or your UPI app declines a payment for security reasons, this app cannot override it. Do not pay again while it is pending. Only after it shows declined or cancelled, you may try another supported UPI app or bank account. Contact your bank for account restrictions.", hi: "यदि FamX या आपका UPI ऐप सुरक्षा कारणों से भुगतान अस्वीकार करता है, तो यह ऐप उसे बदल नहीं सकता। भुगतान लंबित होने पर दोबारा भुगतान न करें। केवल अस्वीकृत या रद्द दिखने के बाद ही किसी अन्य समर्थित UPI ऐप या बैंक खाते से प्रयास करें। खाता प्रतिबंधों के लिए अपने बैंक से संपर्क करें।" },
 
   // Volunteer
   "volunteer.badge": { ta: "தன்னார்வ சேவை", en: "Volunteer Service", hi: "स्वयंसेवा" },

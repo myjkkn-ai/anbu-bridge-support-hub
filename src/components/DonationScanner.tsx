@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { QrCode, IndianRupee, Copy, Check, Smartphone, Info } from "lucide-react";
+import { QrCode, IndianRupee, Copy, Check, Smartphone, Info, AlertTriangle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
-import { createUpiPaymentUrl, UPI_RECIPIENT_ID } from "@/lib/upi";
+import { createUpiPaymentUrl, normalizeUpiAmount, UPI_RECIPIENT_ID } from "@/lib/upi";
 import { canStartUpiDonation } from "@/lib/donation-submission";
 import verifiedKotakUpiQr from "@/assets/verified-kotak-upi-qr.png.asset.json";
 
@@ -19,13 +19,14 @@ const DonationScanner = () => {
   const [qrCodeSource, setQrCodeSource] = useState(verifiedKotakUpiQr.url);
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState("");
+  const [isStartingPayment, setIsStartingPayment] = useState(false);
   const recipientMobileNumber = "9655604795";
 
   useEffect(() => {
     let isActive = true;
     const normalizedAmount = amount.trim();
 
-    if (!normalizedAmount || Number(normalizedAmount) <= 0) {
+    if (!normalizeUpiAmount(normalizedAmount)) {
       setQrCodeSource(verifiedKotakUpiQr.url);
       return () => {
         isActive = false;
@@ -57,21 +58,33 @@ const DonationScanner = () => {
   };
 
   const startPayment = async () => {
-    if (!canStartUpiDonation({ name, amount })) {
+    if (!name.trim()) {
       toast({ title: t("upi.nameAmountRequired"), description: t("upi.nameAmountRequiredDesc"), variant: "destructive" });
       return;
     }
 
+    if (isStartingPayment) return;
+
+    const normalizedAmount = normalizeUpiAmount(amount);
+    if (!canStartUpiDonation({ name, amount }) || !normalizedAmount) {
+      toast({ title: t("upi.invalidAmount"), description: t("upi.invalidAmountDesc"), variant: "destructive" });
+      return;
+    }
+
+    setIsStartingPayment(true);
     const { error } = await supabase.from("upi_payment_starts").insert({
       donor_name: name.trim(),
-      amount: Number(amount),
+      amount: Number(normalizedAmount),
     });
 
     if (error) {
       console.error("Unable to record UPI payment start:", error.message);
+      setIsStartingPayment(false);
+      toast({ title: t("upi.startFailed"), description: t("upi.startFailedDesc"), variant: "destructive" });
+      return;
     }
 
-    window.location.href = createUpiPaymentUrl(amount);
+    window.location.assign(createUpiPaymentUrl(normalizedAmount));
   };
 
   return (
@@ -154,9 +167,17 @@ const DonationScanner = () => {
               <p className="text-sm text-muted-foreground">{t("upi.paymentNotice")}</p>
             </div>
 
-            <Button variant="hero" size="xl" className="w-full" onClick={startPayment}>
-              <Smartphone className="w-5 h-5" />
-              {t("upi.payButton")}
+            <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-50/70 p-4 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+              <div className="space-y-1 text-sm text-amber-950">
+                <p className="font-medium">{t("upi.declineHelpTitle")}</p>
+                <p>{t("upi.declineHelp")}</p>
+              </div>
+            </div>
+
+            <Button variant="hero" size="xl" className="w-full" onClick={startPayment} disabled={isStartingPayment}>
+              {isStartingPayment ? <Loader2 className="w-5 h-5 animate-spin" /> : <Smartphone className="w-5 h-5" />}
+              {isStartingPayment ? t("upi.openingApp") : t("upi.payButton")}
             </Button>
 
             <p className="text-center text-xs text-muted-foreground mt-4">{t("upi.appsNote")}</p>
