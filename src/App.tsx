@@ -12,6 +12,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import DonorDashboard from "./pages/DonorDashboard";
 import NeedsBoard from "./pages/NeedsBoard";
 import FacilityDetail from "./pages/FacilityDetail";
+import ServiceDetail from "./pages/ServiceDetail";
 import ChildrensDayEvent from "./pages/ChildrensDayEvent";
 import PongalEvent from "./pages/PongalEvent";
 import RepublicDayEvent from "./pages/RepublicDayEvent";
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/donor-dashboard" element={<DonorDashboard />} />
             <Route path="/needs" element={<NeedsBoard />} />
             <Route path="/facilities/:facilityId" element={<FacilityDetail />} />
+            <Route path="/services/:serviceId" element={<ServiceDetail />} />
             <Route path="/chat" element={<AIChat />} />
             <Route path="/support/:moduleKey" element={<SupportModule />} />
             <Route path="/support/:moduleKey/read/:contentId" element={<ContentReader />} />

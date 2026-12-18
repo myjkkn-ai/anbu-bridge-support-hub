@@ -7,3 +7,4 @@
 - [ ] Populate the six facility modules with the organisation’s approved books, stories, product photos, support criteria, and local service details through Facility Content Management.
 - [ ] Add administrator image upload for approved public facility imagery once the workspace permits a public media bucket or a signed-image delivery route.
 - [ ] Replace the illustrative facility galleries with approved real Helping Hearts photographs when they are supplied.
+- [ ] Confirm the current availability and eligibility criteria for each public service topic, then replace the service-page guidance with administrator-approved service details.

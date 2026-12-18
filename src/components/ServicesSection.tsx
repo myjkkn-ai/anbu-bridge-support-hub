@@ -1,16 +1,17 @@
 import { GraduationCap, HeartPulse, Home, Utensils, Shield, Brain } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const ServicesSection = () => {
   const { t } = useLanguage();
 
   const services = [
-    { icon: GraduationCap, titleKey: "services.education.title", descKey: "services.education.desc", color: "primary" },
-    { icon: HeartPulse, titleKey: "services.health.title", descKey: "services.health.desc", color: "secondary" },
-    { icon: Utensils, titleKey: "services.food.title", descKey: "services.food.desc", color: "accent" },
-    { icon: Home, titleKey: "services.shelter.title", descKey: "services.shelter.desc", color: "primary" },
-    { icon: Shield, titleKey: "services.protection.title", descKey: "services.protection.desc", color: "secondary" },
-    { icon: Brain, titleKey: "services.mental.title", descKey: "services.mental.desc", color: "accent" },
+    { icon: GraduationCap, titleKey: "services.education.title", descKey: "services.education.desc", color: "primary", slug: "education" },
+    { icon: HeartPulse, titleKey: "services.health.title", descKey: "services.health.desc", color: "secondary", slug: "healthcare" },
+    { icon: Utensils, titleKey: "services.food.title", descKey: "services.food.desc", color: "accent", slug: "food" },
+    { icon: Home, titleKey: "services.shelter.title", descKey: "services.shelter.desc", color: "primary", slug: "shelter" },
+    { icon: Shield, titleKey: "services.protection.title", descKey: "services.protection.desc", color: "secondary", slug: "protection" },
+    { icon: Brain, titleKey: "services.mental.title", descKey: "services.mental.desc", color: "accent", slug: "mental-health" },
   ];
 
   const getColorClasses = (color: string) => {
@@ -37,13 +38,13 @@ const ServicesSection = () => {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {services.map((service, index) => (
-            <div key={index} className="group p-6 bg-card rounded-2xl border border-border hover:shadow-card transition-all duration-300 hover:-translate-y-1">
+            <Link key={index} to={`/services/${service.slug}`} aria-label={`View details for ${t(service.titleKey)}`} className="group block p-6 bg-card rounded-2xl border border-border hover:shadow-card transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-4 transition-all duration-300 ${getColorClasses(service.color)}`}>
                 <service.icon className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-semibold text-foreground mb-2">{t(service.titleKey)}</h3>
               <p className="text-muted-foreground">{t(service.descKey)}</p>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
