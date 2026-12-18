@@ -9,4 +9,4 @@
 - [ ] Replace the illustrative facility galleries with approved real Helping Hearts photographs when they are supplied.
 - [ ] Confirm the current availability and eligibility criteria for each public service topic, then replace the service-page guidance with administrator-approved service details.
 - [ ] Send each courier delivery OTP to both the sender and receiver through GatewayAPI once the workspace administrator enables the SMS connector and a connection is linked.
-- [ ] Restore help-application email alerts by replacing the rejected Resend API key; alerts are addressed to lokeshperumals25ucs@jkkn.ac.in but the provider currently returns an authorization error.
+- [ ] Restore help-application email alerts with a working Resend sending configuration; alerts are addressed to lokeshperumals25ucs@jkkn.ac.in but the provider is not confirming delivery.
