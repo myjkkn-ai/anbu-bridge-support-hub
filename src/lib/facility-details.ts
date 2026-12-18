@@ -1,4 +1,28 @@
 import type { Language } from "@/contexts/LanguageContext";
+import buildingExterior from "@/assets/facilities/commercial-building-1.jpg.asset.json";
+import buildingLearning from "@/assets/facilities/commercial-building-2.jpg.asset.json";
+import dormitorySleeping from "@/assets/facilities/dormitory-rooms-1.jpg.asset.json";
+import dormitoryCare from "@/assets/facilities/dormitory-rooms-2.jpg.asset.json";
+import kitchenPreparation from "@/assets/facilities/kitchen-dining-hall-1.jpg.asset.json";
+import kitchenDining from "@/assets/facilities/kitchen-dining-hall-2.jpg.asset.json";
+import libraryCollection from "@/assets/facilities/library-study-room-1.jpg.asset.json";
+import libraryStudy from "@/assets/facilities/library-study-room-2.jpg.asset.json";
+import sportsGround from "@/assets/facilities/playground-gymnasium-1.jpg.asset.json";
+import sportsIndoor from "@/assets/facilities/playground-gymnasium-2.jpg.asset.json";
+import gardenCampus from "@/assets/facilities/garden-greenery-1.jpg.asset.json";
+import gardenBeds from "@/assets/facilities/garden-greenery-2.jpg.asset.json";
+import waterStation from "@/assets/facilities/clean-drinking-water-1.jpg.asset.json";
+import waterCare from "@/assets/facilities/clean-drinking-water-2.jpg.asset.json";
+import internetLab from "@/assets/facilities/internet-facility-1.jpg.asset.json";
+import internetStudy from "@/assets/facilities/internet-facility-2.jpg.asset.json";
+import entertainmentRoom from "@/assets/facilities/entertainment-1.jpg.asset.json";
+import entertainmentCreative from "@/assets/facilities/entertainment-2.jpg.asset.json";
+import securityEntry from "@/assets/facilities/security-1.jpg.asset.json";
+import securityWalkway from "@/assets/facilities/security-2.jpg.asset.json";
+import transportVan from "@/assets/facilities/transportation-1.jpg.asset.json";
+import transportBus from "@/assets/facilities/transportation-2.jpg.asset.json";
+import clothingStorage from "@/assets/facilities/uniform-clothing-1.jpg.asset.json";
+import clothingCare from "@/assets/facilities/uniform-clothing-2.jpg.asset.json";
 
 type LocalizedText = Record<Language, string>;
 
@@ -8,6 +32,7 @@ export interface FacilityDetail {
   description: LocalizedText;
   imagePrompt: LocalizedText;
   features: LocalizedText[];
+  gallery?: string[];
 }
 
 const text = (en: string, ta: string, hi: string): LocalizedText => ({ en, ta, hi });
@@ -25,15 +50,40 @@ export const facilityDetailCopy = {
   sectionLabel: text("Our Facilities", "எங்கள் வசதிகள்", "हमारी सुविधाएं"),
   confirmTitle: text("Information to confirm", "உறுதிப்படுத்த வேண்டிய தகவல்கள்", "पुष्टि की जाने वाली जानकारी"),
   confirmDescription: text(
-    "Each item below is ready to be updated with verified information about this facility.",
-    "கீழே உள்ள ஒவ்வொரு குறிப்பிலும் இந்த வசதி பற்றிய உறுதிப்படுத்தப்பட்ட தகவலைச் சேர்க்கலாம்.",
-    "नीचे दिया गया हर बिंदु इस सुविधा की सत्यापित जानकारी से अपडेट किया जा सकता है।",
+    "Explore the key areas and benefits associated with this facility.",
+    "இந்த வசதியுடன் தொடர்புடைய முக்கிய பகுதிகள் மற்றும் பயன்களை அறிந்துகொள்ளுங்கள்.",
+    "इस सुविधा से जुड़े प्रमुख क्षेत्रों और लाभों को जानें।",
   ),
   featurePrompt: text(
-    "Add only verified local information about this feature before presenting it as available.",
-    "இந்த அம்சம் கிடைக்கிறது என்று காட்டுவதற்கு முன், உறுதிப்படுத்தப்பட்ட உள்ளூர் தகவலை மட்டும் சேர்க்கவும்.",
-    "इस सुविधा को उपलब्ध बताने से पहले इसके बारे में केवल सत्यापित स्थानीय जानकारी जोड़ें।",
+    "Learn more about this area through the administrator’s approved information.",
+    "நிர்வாகியின் அனுமதிக்கப்பட்ட தகவல்களின் மூலம் இந்தப் பகுதியை மேலும் அறியலாம்.",
+    "प्रशासक की स्वीकृत जानकारी से इस क्षेत्र के बारे में और जानें।",
   ),
+  galleryTitle: text("Photo Gallery", "புகைப்படத் தொகுப்பு", "फोटो गैलरी"),
+  galleryDescription: text(
+    "Illustrative AI visuals for this facility type. They do not depict the Helping Hearts premises.",
+    "இந்த வசதி வகைக்கான AI விளக்கப் படங்கள். இவை Helping Hearts வளாகத்தின் உண்மையான படங்கள் அல்ல.",
+    "इस सुविधा के प्रकार के लिए AI चित्रण। ये Helping Hearts परिसर के वास्तविक फोटो नहीं हैं।",
+  ),
+  viewImage: text("View image", "படத்தைப் பார்க்க", "चित्र देखें"),
+  featuresTitle: text("Features & Benefits", "அம்சங்கள் மற்றும் பயன்கள்", "विशेषताएं और लाभ"),
+  questionTitle: text("Have a question?", "கேள்வி உள்ளதா?", "कोई प्रश्न है?"),
+  questionDescription: text(
+    "Send a question about this facility directly to the Helping Hearts team.",
+    "இந்த வசதி குறித்த உங்கள் கேள்வியை Helping Hearts குழுவிற்கு நேரடியாக அனுப்புங்கள்.",
+    "इस सुविधा के बारे में अपना प्रश्न सीधे Helping Hearts टीम को भेजें।",
+  ),
+  askQuestion: text("Ask a question", "கேள்வி கேளுங்கள்", "प्रश्न पूछें"),
+  name: text("Your name", "உங்கள் பெயர்", "आपका नाम"),
+  phone: text("Phone number", "தொலைபேசி எண்", "फ़ोन नंबर"),
+  email: text("Email (optional)", "மின்னஞ்சல் (விருப்பம்)", "ईमेल (वैकल्पिक)"),
+  question: text("Your question", "உங்கள் கேள்வி", "आपका प्रश्न"),
+  sendQuestion: text("Send question", "கேள்வியை அனுப்புங்கள்", "प्रश्न भेजें"),
+  sending: text("Sending…", "அனுப்புகிறது…", "भेजा जा रहा है…"),
+  questionSent: text("Question sent", "கேள்வி அனுப்பப்பட்டது", "प्रश्न भेज दिया गया"),
+  questionSentDescription: text("The Helping Hearts team can now review your question.", "Helping Hearts குழு இப்போது உங்கள் கேள்வியைப் பார்க்க முடியும்.", "Helping Hearts टीम अब आपके प्रश्न की समीक्षा कर सकती है।"),
+  questionError: text("Could not send your question", "உங்கள் கேள்வியை அனுப்ப முடியவில்லை", "आपका प्रश्न भेजा नहीं जा सका"),
+  questionErrorDescription: text("Please check the details and try again.", "தகவல்களைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.", "कृपया विवरण जाँचें और फिर प्रयास करें।"),
   notFoundTitle: text("Facility not found", "வசதி கிடைக்கவில்லை", "सुविधा नहीं मिली"),
   notFoundDescription: text(
     "Please return to the facilities section and choose one of the available options.",
@@ -42,10 +92,10 @@ export const facilityDetailCopy = {
   ),
 };
 
-export const facilityDetails: FacilityDetail[] = [
+const baseFacilityDetails: FacilityDetail[] = [
   {
     slug: "commercial-building",
-    title: text("Commercial Building", "வணிகக் கட்டிடம்", "व्यावसायिक भवन"),
+    title: text("Spacious Building", "விசாலமான கட்டிடம்", "विशाल भवन"),
     description: text(
       "Use this page to introduce the building and explain how its spaces support daily care, learning, and community life. Replace the prompts below with confirmed details about the site.",
       "இந்தப் பக்கத்தில் கட்டிடத்தை அறிமுகப்படுத்தி, அதன் இடங்கள் தினசரி பராமரிப்பு, கற்றல் மற்றும் சமூக வாழ்க்கைக்கு எவ்வாறு உதவுகின்றன என்பதை உறுதிப்படுத்தப்பட்ட தகவல்களுடன் விளக்கலாம்.",
@@ -62,7 +112,7 @@ export const facilityDetails: FacilityDetail[] = [
   },
   {
     slug: "dormitory-rooms",
-    title: text("Dormitory Rooms", "தங்கும் அறைகள்", "छात्रावास कक्ष"),
+    title: text("Bedrooms", "தூக்க அறைகள்", "शयनकक्ष"),
     description: text(
       "Use this page to share confirmed information about sleeping spaces and the care taken to keep them comfortable, clean, and suitable for residents.",
       "உறங்கும் இடங்கள் மற்றும் அவற்றை வசதியாகவும் சுத்தமாகவும் பராமரிக்க எடுக்கப்படும் நடவடிக்கைகள் பற்றிய உறுதிப்படுத்தப்பட்ட தகவலை இங்கே பகிரலாம்.",
@@ -79,7 +129,7 @@ export const facilityDetails: FacilityDetail[] = [
   },
   {
     slug: "kitchen-dining-hall",
-    title: text("Kitchen & Dining Hall", "சமையலறை மற்றும் உணவருந்தும் அறை", "रसोई और भोजन कक्ष"),
+    title: text("Kitchen & Dining Hall", "சமையலறை & சாப்பாட்டு அறை", "रसोई और भोजन कक्ष"),
     description: text(
       "Use this page to explain the food preparation and dining environment using confirmed, current information only.",
       "உறுதிப்படுத்தப்பட்ட தற்போதைய தகவல்களை மட்டும் பயன்படுத்தி உணவு தயாரிப்பு மற்றும் உணவருந்தும் சூழலை இங்கே விளக்கலாம்.",
@@ -96,7 +146,7 @@ export const facilityDetails: FacilityDetail[] = [
   },
   {
     slug: "library-study-room",
-    title: text("Library & Study Room", "நூலகம் மற்றும் படிப்பு அறை", "पुस्तकालय और अध्ययन कक्ष"),
+    title: text("Library & Study Room", "நூலகம் & படிப்பு அறை", "पुस्तकालय और अध्ययन कक्ष"),
     description: text(
       "Use this page to present the learning environment, study resources, and educational support that have been confirmed for this location.",
       "இந்த இடத்தில் உறுதிப்படுத்தப்பட்ட கற்றல் சூழல், படிப்பு வளங்கள் மற்றும் கல்வி ஆதரவு பற்றிய தகவலை இங்கே வழங்கலாம்.",
@@ -113,7 +163,7 @@ export const facilityDetails: FacilityDetail[] = [
   },
   {
     slug: "playground-gymnasium",
-    title: text("Playground & Gymnasium", "விளையாட்டு மைதானம் மற்றும் உடற்பயிற்சி கூடம்", "खेल का मैदान और व्यायामशाला"),
+    title: text("Playground", "விளையாட்டு மைதானம்", "खेल का मैदान"),
     description: text(
       "Use this page to introduce confirmed play, sport, and fitness opportunities, with current equipment and activity details.",
       "தற்போதுள்ள உபகரணங்கள் மற்றும் செயல்பாடுகளின் உறுதிப்படுத்தப்பட்ட தகவல்களுடன் விளையாட்டு மற்றும் உடற்பயிற்சி வாய்ப்புகளை இங்கே அறிமுகப்படுத்தலாம்.",
@@ -147,7 +197,7 @@ export const facilityDetails: FacilityDetail[] = [
   },
   {
     slug: "clean-drinking-water",
-    title: text("Clean Drinking Water", "சுத்தமான குடிநீர்", "स्वच्छ पेयजल"),
+    title: text("Clean Water", "சுத்தமான தண்ணீர்", "स्वच्छ पानी"),
     description: text(
       "Use this page to provide transparent, current information about water treatment, storage, maintenance, and hygiene.",
       "நீர் சுத்திகரிப்பு, சேமிப்பு, பராமரிப்பு மற்றும் சுகாதாரம் பற்றிய வெளிப்படையான தற்போதைய தகவலை இங்கே வழங்கலாம்.",
@@ -215,7 +265,7 @@ export const facilityDetails: FacilityDetail[] = [
   },
   {
     slug: "transportation",
-    title: text("Transportation", "போக்குவரத்து", "परिवहन"),
+    title: text("Transport", "போக்குவரத்து", "परिवहन"),
     description: text(
       "Use this page to explain confirmed transportation arrangements and safety information without publishing sensitive route details.",
       "முக்கியமான பாதை விவரங்களை வெளியிடாமல், உறுதிப்படுத்தப்பட்ட போக்குவரத்து ஏற்பாடுகள் மற்றும் பாதுகாப்பு தகவலை இங்கே விளக்கலாம்.",
@@ -248,5 +298,41 @@ export const facilityDetails: FacilityDetail[] = [
     ],
   },
 ];
+
+const facilityDescriptions: Record<string, LocalizedText> = {
+  "commercial-building": text("A spacious, safe and comfortable campus environment designed to support children's education and overall development.", "குழந்தைகளின் கல்வி மற்றும் முழுமையான வளர்ச்சியை ஆதரிக்கும் வகையில் அமைக்கப்பட்ட விசாலமான, பாதுகாப்பான, வசதியான வளாகச் சூழல்.", "बच्चों की शिक्षा और समग्र विकास को सहारा देने के लिए बनाया गया विशाल, सुरक्षित और आरामदायक परिसर वातावरण।"),
+  "dormitory-rooms": text("Comfortable and hygienic sleeping rooms designed to provide children with proper rest and a peaceful environment.", "குழந்தைகளுக்கு சரியான ஓய்வும் அமைதியான சூழலும் கிடைக்குமாறு வடிவமைக்கப்பட்ட வசதியான, சுகாதாரமான உறங்கும் அறைகள்.", "बच्चों को उचित विश्राम और शांत वातावरण देने के लिए बनाए गए आरामदायक और स्वच्छ सोने के कमरे।"),
+  "kitchen-dining-hall": text("A hygienic kitchen and comfortable dining area planned for nutritious, freshly prepared meals.", "சத்தான, புதிதாக தயாரிக்கப்படும் உணவிற்காகத் திட்டமிடப்பட்ட சுகாதாரமான சமையலறை மற்றும் வசதியான உணவருந்தும் இடம்.", "पौष्टिक, ताज़ा तैयार भोजन के लिए नियोजित स्वच्छ रसोई और आरामदायक भोजन क्षेत्र।"),
+  "library-study-room": text("A peaceful learning environment with books, educational resources and study facilities to build knowledge.", "அறிவை வளர்க்க புத்தகங்கள், கல்வி வளங்கள் மற்றும் படிப்பு வசதிகளுடன் அமைந்த அமைதியான கற்றல் சூழல்.", "ज्ञान बढ़ाने के लिए पुस्तकों, शैक्षिक संसाधनों और अध्ययन सुविधाओं से युक्त शांत सीखने का वातावरण।"),
+  "playground-gymnasium": text("A dedicated sports and recreation area encouraging physical activity, teamwork and healthy development.", "உடல் செயல்பாடு, குழுப் பணி மற்றும் ஆரோக்கியமான வளர்ச்சியை ஊக்குவிக்கும் விளையாட்டு மற்றும் பொழுதுபோக்கிற்கான தனிப்பட்ட இடம்.", "शारीरिक गतिविधि, टीमवर्क और स्वस्थ विकास को प्रोत्साहित करने वाला समर्पित खेल और मनोरंजन क्षेत्र।"),
+  "garden-greenery": text("A green environment with trees, plants and gardens that supports fresh air and a peaceful atmosphere.", "புதிய காற்றையும் அமைதியான சூழலையும் ஆதரிக்கும் மரங்கள், செடிகள் மற்றும் தோட்டங்களுடன் கூடிய பசுமைச் சூழல்.", "पेड़ों, पौधों और बगीचों वाला हरित वातावरण जो ताजी हवा और शांत माहौल को सहारा देता है।"),
+  "clean-drinking-water": text("Safe and hygienic drinking-water facilities supporting daily health and hydration needs.", "தினசரி ஆரோக்கியம் மற்றும் நீரேற்றத் தேவைகளை ஆதரிக்கும் பாதுகாப்பான, சுகாதாரமான குடிநீர் வசதிகள்.", "दैनिक स्वास्थ्य और जल-आवश्यकताओं को सहारा देने वाली सुरक्षित और स्वच्छ पेयजल सुविधाएं।"),
+  "internet-facility": text("Digital learning spaces planned to support educational and technological development.", "கல்வி மற்றும் தொழில்நுட்ப வளர்ச்சியை ஆதரிக்கத் திட்டமிடப்பட்ட டிஜிட்டல் கற்றல் இடங்கள்.", "शैक्षिक और तकनीकी विकास को सहारा देने के लिए नियोजित डिजिटल सीखने के स्थान।"),
+  entertainment: text("Recreation spaces that encourage creativity, relaxation and enjoyable learning experiences.", "படைப்பாற்றல், ஓய்வு மற்றும் மகிழ்ச்சியான கற்றல் அனுபவங்களை ஊக்குவிக்கும் பொழுதுபோக்கு இடங்கள்.", "रचनात्मकता, विश्राम और आनंदमय सीखने के अनुभवों को प्रोत्साहित करने वाले मनोरंजन स्थान।"),
+  security: text("A safety-focused campus approach with appropriate monitoring and protection arrangements.", "சரியான கண்காணிப்பு மற்றும் பாதுகாப்பு ஏற்பாடுகளுடன் கூடிய பாதுகாப்பை மையமாகக் கொண்ட வளாக அணுகுமுறை.", "उचित निगरानी और सुरक्षा व्यवस्थाओं के साथ सुरक्षा-केंद्रित परिसर दृष्टिकोण।"),
+  transportation: text("Organised transportation arrangements that support safer travel and daily access.", "பாதுகாப்பான பயணத்தையும் தினசரி அணுகலையும் ஆதரிக்கும் ஒழுங்கமைக்கப்பட்ட போக்குவரத்து ஏற்பாடுகள்.", "सुरक्षित यात्रा और दैनिक पहुंच को सहारा देने वाली व्यवस्थित परिवहन व्यवस्थाएं।"),
+  "uniform-clothing": text("Clothing and uniform support that promotes comfort, cleanliness and daily readiness.", "வசதி, சுத்தம் மற்றும் தினசரி தயார்நிலையை ஊக்குவிக்கும் உடை மற்றும் சீருடை ஆதரவு.", "आराम, स्वच्छता और दैनिक तैयारी को बढ़ावा देने वाली कपड़े और वर्दी सहायता।"),
+};
+
+const facilityGallery: Record<string, string[]> = {
+  "commercial-building": [buildingExterior.url, buildingLearning.url],
+  "dormitory-rooms": [dormitorySleeping.url, dormitoryCare.url],
+  "kitchen-dining-hall": [kitchenPreparation.url, kitchenDining.url],
+  "library-study-room": [libraryCollection.url, libraryStudy.url],
+  "playground-gymnasium": [sportsGround.url, sportsIndoor.url],
+  "garden-greenery": [gardenCampus.url, gardenBeds.url],
+  "clean-drinking-water": [waterStation.url, waterCare.url],
+  "internet-facility": [internetLab.url, internetStudy.url],
+  entertainment: [entertainmentRoom.url, entertainmentCreative.url],
+  security: [securityEntry.url, securityWalkway.url],
+  transportation: [transportVan.url, transportBus.url],
+  "uniform-clothing": [clothingStorage.url, clothingCare.url],
+};
+
+export const facilityDetails: FacilityDetail[] = baseFacilityDetails.map((facility) => ({
+  ...facility,
+  description: facilityDescriptions[facility.slug] ?? facility.description,
+  gallery: facilityGallery[facility.slug] ?? [],
+}));
 
 export const getFacilityDetail = (slug: string) => facilityDetails.find((facility) => facility.slug === slug);

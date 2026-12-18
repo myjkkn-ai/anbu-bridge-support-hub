@@ -6,3 +6,4 @@
 - [ ] Connect Razorpay when the workspace administrator enables it, then add server-side payment verification, secure payment history, idempotent retries, and provider-approved pending/failed handling.
 - [ ] Populate the six facility modules with the organisation’s approved books, stories, product photos, support criteria, and local service details through Facility Content Management.
 - [ ] Add administrator image upload for approved public facility imagery once the workspace permits a public media bucket or a signed-image delivery route.
+- [ ] Replace the illustrative facility galleries with approved real Helping Hearts photographs when they are supplied.

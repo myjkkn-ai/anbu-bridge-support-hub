@@ -13,6 +13,9 @@ describe("facility details", () => {
       expect(facility.title.hi).toMatch(/[\u0900-\u097F]/);
       expect(facility.features).toHaveLength(5);
       expect(facility.features.every((feature) => feature.en.length > 0 && feature.ta.length > 0 && feature.hi.length > 0)).toBe(true);
+      expect(facility.gallery).toHaveLength(2);
+      expect(new Set(facility.gallery).size).toBe(2);
+      expect(facility.gallery?.every((image) => image.startsWith("/__l5e/assets-v1/"))).toBe(true);
     }
   });
 });
