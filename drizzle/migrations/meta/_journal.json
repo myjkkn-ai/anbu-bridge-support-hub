@@ -120,6 +120,13 @@
       "when": 1797576823829,
       "tag": "0016_store_assistance_application_details",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797577888648,
+      "tag": "0017_secure_courier_assignment_and_otp",
+      "breakpoints": true
     }
   ]
 }

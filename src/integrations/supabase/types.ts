@@ -148,7 +148,11 @@ export type Database = {
           id: string
           item_type: string
           notes: string | null
+          otp_attempt_count: number
           otp_code: string | null
+          otp_expires_at: string | null
+          otp_hash: string | null
+          otp_last_sent_at: string | null
           pickup_address: string
           quantity: number
           receiver_name: string | null
@@ -167,7 +171,11 @@ export type Database = {
           id?: string
           item_type: string
           notes?: string | null
+          otp_attempt_count?: number
           otp_code?: string | null
+          otp_expires_at?: string | null
+          otp_hash?: string | null
+          otp_last_sent_at?: string | null
           pickup_address: string
           quantity?: number
           receiver_name?: string | null
@@ -185,7 +193,11 @@ export type Database = {
           id?: string
           item_type?: string
           notes?: string | null
+          otp_attempt_count?: number
           otp_code?: string | null
+          otp_expires_at?: string | null
+          otp_hash?: string | null
+          otp_last_sent_at?: string | null
           pickup_address?: string
           quantity?: number
           receiver_name?: string | null
@@ -209,28 +221,34 @@ export type Database = {
       delivery_partners: {
         Row: {
           address: string | null
+          approval_status: string
           created_at: string
           id: string
           is_available: boolean
           name: string
           phone: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
           address?: string | null
+          approval_status?: string
           created_at?: string
           id?: string
           is_available?: boolean
           name: string
           phone: string
+          user_id?: string | null
         }
         Update: {
           address?: string | null
+          approval_status?: string
           created_at?: string
           id?: string
           is_available?: boolean
           name?: string
           phone?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -710,7 +728,11 @@ export type Database = {
           id: string
           item_type: string
           notes: string | null
+          otp_attempt_count: number
           otp_code: string | null
+          otp_expires_at: string | null
+          otp_hash: string | null
+          otp_last_sent_at: string | null
           pickup_address: string
           quantity: number
           receiver_name: string | null
