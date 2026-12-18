@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Users, BookOpen, Utensils, Heart, Calendar, MessageCircle, Phone } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -13,12 +13,13 @@ const VolunteerSection = () => {
   const { t } = useLanguage();
   const [formData, setFormData] = useState({ name: "", phone: "", address: "", age: "", role: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const applicationFormRef = useRef<HTMLDivElement>(null);
 
   const volunteerRoles = [
-    { icon: BookOpen, titleKey: "volunteer.teaching", descKey: "volunteer.teaching.desc" },
-    { icon: Utensils, titleKey: "volunteer.cooking", descKey: "volunteer.cooking.desc" },
-    { icon: Heart, titleKey: "volunteer.care", descKey: "volunteer.care.desc" },
-    { icon: MessageCircle, titleKey: "volunteer.counseling", descKey: "volunteer.counseling.desc" },
+    { icon: BookOpen, titleKey: "volunteer.teaching", descKey: "volunteer.teaching.desc", value: "teaching" },
+    { icon: Utensils, titleKey: "volunteer.cooking", descKey: "volunteer.cooking.desc", value: "cooking" },
+    { icon: Heart, titleKey: "volunteer.care", descKey: "volunteer.care.desc", value: "care" },
+    { icon: MessageCircle, titleKey: "volunteer.counseling", descKey: "volunteer.counseling.desc", value: "counseling" },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,6 +50,11 @@ const VolunteerSection = () => {
     window.open(`https://wa.me/919790613262?text=${message}`, "_blank");
   };
 
+  const selectVolunteerRole = (role: string) => {
+    setFormData((current) => ({ ...current, role }));
+    applicationFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <section id="volunteer" className="py-20 md:py-32 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -65,17 +71,17 @@ const VolunteerSection = () => {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {volunteerRoles.map((role, index) => (
-            <div key={index} className="text-center p-6 bg-card rounded-2xl border border-border hover:shadow-card transition-all duration-300">
+            <button key={index} type="button" onClick={() => selectVolunteerRole(role.value)} aria-label={`${t(role.titleKey)} தேர்வு செய்யுங்கள்`} className="text-center p-6 bg-card rounded-2xl border border-border hover:shadow-card transition-all duration-300 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <div className="w-16 h-16 rounded-full gradient-hope flex items-center justify-center mx-auto mb-4 shadow-soft">
                 <role.icon className="w-8 h-8 text-secondary-foreground" />
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-2">{t(role.titleKey)}</h3>
               <p className="text-sm text-muted-foreground">{t(role.descKey)}</p>
-            </div>
+            </button>
           ))}
         </div>
 
-        <div className="max-w-2xl mx-auto mb-12">
+        <div ref={applicationFormRef} className="max-w-2xl mx-auto mb-12" tabIndex={-1}>
           <div className="bg-card rounded-3xl border border-border p-8 shadow-soft">
             <h3 className="text-2xl font-bold text-foreground mb-6 text-center">{t("volunteer.registerTitle")}</h3>
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -100,8 +106,8 @@ const VolunteerSection = () => {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">{t("volunteer.role")}</label>
-                <select value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} required className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                <label htmlFor="volunteer-role" className="block text-sm font-medium text-foreground mb-2">{t("volunteer.role")}</label>
+                <select id="volunteer-role" value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} required className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
                   <option value="">{t("volunteer.selectRole")}</option>
                   <option value="teaching">{t("volunteer.teaching")}</option>
                   <option value="cooking">{t("volunteer.cooking")}</option>
