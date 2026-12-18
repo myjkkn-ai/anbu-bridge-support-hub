@@ -129,16 +129,28 @@
   }
 
   .site-header {
-    background: linear-gradient(90deg, hsl(var(--background) / 0.96), hsl(145 55% 90% / 0.92), hsl(212 88% 92% / 0.92), hsl(48 95% 91% / 0.92));
+    background:
+      linear-gradient(90deg, hsl(145 55% 87% / 0.94) 0 25%, hsl(212 88% 89% / 0.94) 25% 50%, hsl(48 95% 87% / 0.94) 50% 75%, hsl(2 78% 89% / 0.94) 75% 100%),
+      linear-gradient(90deg, hsl(var(--background) / 0.96), hsl(var(--background) / 0.96));
+    background-size: 100% 5px, 100% 100%;
+    background-position: bottom, center;
+    background-repeat: no-repeat;
     box-shadow: 0 4px 18px -12px hsl(var(--foreground) / 0.28);
   }
 
   .site-footer {
-    background: linear-gradient(120deg, hsl(var(--foreground)), hsl(145 30% 31%), hsl(212 55% 32%), hsl(2 46% 36%));
+    background:
+      linear-gradient(90deg, hsl(145 58% 58%), hsl(212 86% 62%), hsl(48 92% 62%), hsl(2 74% 63%)),
+      linear-gradient(120deg, hsl(var(--foreground)), hsl(145 30% 31%), hsl(212 55% 32%), hsl(2 46% 36%));
+    background-size: 100% 6px, 100% 100%;
+    background-position: top, center;
+    background-repeat: no-repeat;
   }
 
   .home-sections > section {
     background-color: hsl(var(--background) / 0.64);
+    border-top: 4px solid transparent;
+    border-image: linear-gradient(90deg, hsl(145 55% 68%), hsl(212 88% 72%), hsl(48 95% 70%), hsl(2 78% 73%)) 1;
   }
 
   .home-sections > section:nth-child(4n + 1) {
