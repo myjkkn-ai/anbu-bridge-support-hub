@@ -22,12 +22,23 @@ serve(async (req) => {
   if (!parsed.success) return json({ error: "Invalid delivery partner submission" }, 400);
 
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!serviceKey) return json({ error: "Submission service unavailable" }, 503);
+  const url = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const authorization = req.headers.get("Authorization");
+  if (!serviceKey || !url || !anonKey) return json({ error: "Submission service unavailable" }, 503);
+  if (!authorization) return json({ error: "Please sign in before registering as a delivery partner" }, 401);
+  const caller = createClient(url, anonKey, { global: { headers: { Authorization: authorization } } });
+  const { data: { user } } = await caller.auth.getUser();
+  if (!user) return json({ error: "Please sign in before registering as a delivery partner" }, 401);
 
-  const database = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
+  const database = createClient(url, serviceKey);
   const { name, phone, address } = parsed.data;
-  const { error } = await database.from("delivery_partners").insert({ name, phone, address: address ?? null });
+  const { data: existing, error: lookupError } = await database.from("delivery_partners").select("id, approval_status").eq("user_id", user.id).maybeSingle();
+  if (lookupError) return json({ error: "Unable to register delivery partner" }, 500);
+  const { error } = existing
+    ? await database.from("delivery_partners").update({ name, phone, address: address ?? null }).eq("id", existing.id)
+    : await database.from("delivery_partners").insert({ name, phone, address: address ?? null, user_id: user.id });
   if (error) return json({ error: "Unable to save delivery partner submission" }, 500);
 
-  return json({ success: true }, 201);
+  return json({ success: true, approvalStatus: existing?.approval_status ?? "pending" }, 201);
 });

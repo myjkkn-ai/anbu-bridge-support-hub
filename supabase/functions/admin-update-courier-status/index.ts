@@ -13,11 +13,6 @@ const json = (body: Record<string, unknown>, status: number) => new Response(JSO
   headers: { "Content-Type": "application/json", ...corsHeaders },
 });
 
-const createDeliveryCode = () => {
-  const value = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
-  return value.toString().padStart(6, "0");
-};
-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -38,14 +33,18 @@ serve(async (req) => {
   const { data: role } = await caller.from("user_roles").select("id").eq("user_id", user.id).eq("role", "admin").maybeSingle();
   if (!role) return json({ error: "Administrator access required" }, 403);
 
-  const otpCode = parsed.data.status === "out_for_delivery" ? createDeliveryCode() : null;
+  if (parsed.data.status === "out_for_delivery") {
+    return json({ error: "OTP delivery is not configured yet" }, 503);
+  }
+  if (parsed.data.status === "delivered") {
+    return json({ error: "A sender must confirm delivery with the secure OTP" }, 409);
+  }
   const database = createClient(url, serviceKey);
   const { error } = await database.from("courier_requests").update({
     status: parsed.data.status,
     updated_at: new Date().toISOString(),
-    ...(otpCode ? { otp_code: otpCode } : {}),
   }).eq("id", parsed.data.requestId);
   if (error) return json({ error: "Unable to update courier request" }, 500);
 
-  return json({ success: true, otpCode }, 200);
+  return json({ success: true }, 200);
 });

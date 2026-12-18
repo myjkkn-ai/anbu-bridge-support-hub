@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Truck, Package, MapPin, Phone, User, Hash, ClipboardList, UserPlus, Search, CheckCircle2, Circle, ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -28,6 +29,7 @@ const statusSteps = [
 const CourierSection = () => {
   const { toast } = useToast();
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<CourierTab>("request");
 
   // Request form state
@@ -128,17 +130,15 @@ const CourierSection = () => {
     if (!otp || otp.length !== 6) return;
     setVerifyingOtp(requestId);
     try {
-      const { data, error } = await supabase.rpc("verify_delivery_otp", { _request_id: requestId, _otp: otp });
+      const { data, error } = await supabase.functions.invoke("verify-delivery-otp", { body: { requestId, otp } });
       if (error) throw error;
-      if (data) {
+      if (data?.success) {
         toast({ title: t("courier.otpSuccess"), description: t("courier.otpSuccessDesc") });
         setOtpInputs((prev) => { const n = { ...prev }; delete n[requestId]; return n; });
         // Refresh tracking
         const { data: refreshed } = await supabase.rpc("get_my_courier_requests", { _phone: trackingPhone.trim() });
         setTrackingResults(Array.isArray(refreshed) ? refreshed as CourierTrackingResult[] : []);
-      } else {
-        toast({ title: t("courier.otpError"), description: t("courier.otpErrorDesc"), variant: "destructive" });
-      }
+      } else throw new Error(data?.error || t("courier.otpErrorDesc"));
     } catch (error: unknown) {
       toast({ title: t("courier.error"), description: getErrorMessage(error, t("courier.errorDesc")), variant: "destructive" });
     } finally {
@@ -179,13 +179,13 @@ const CourierSection = () => {
             { icon: Truck, label: t("courier.step3"), desc: t("courier.step3Desc") },
             { icon: CheckCircle2, label: t("courier.step4"), desc: t("courier.step4Desc") },
           ].map((step, i) => (
-            <div key={i} className="text-center p-4 bg-card rounded-2xl border border-border">
+            <button key={i} type="button" onClick={() => navigate(["/courier/requests", "/courier/arrangements", "/courier/delivery", "/courier/verification"][i])} className="text-center p-4 bg-card rounded-2xl border border-border hover:border-primary/50 hover:shadow-soft transition-all">
               <div className="w-12 h-12 rounded-full gradient-hero flex items-center justify-center mx-auto mb-3 shadow-soft">
                 <step.icon className="w-6 h-6 text-primary-foreground" />
               </div>
               <h4 className="font-semibold text-foreground text-sm mb-1">{step.label}</h4>
               <p className="text-xs text-muted-foreground">{step.desc}</p>
-            </div>
+            </button>
           ))}
         </div>
 
@@ -212,22 +212,22 @@ const CourierSection = () => {
               <form onSubmit={handleRequestSubmit} className="space-y-5">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">{t("courier.senderName")}</label>
-                    <Input value={requestForm.senderName} onChange={(e) => setRequestForm({ ...requestForm, senderName: e.target.value })} placeholder={t("courier.senderNamePlaceholder")} required />
+                    <label htmlFor="courier-sender-name" className="block text-sm font-medium text-foreground mb-2">{t("courier.senderName")}</label>
+                    <Input id="courier-sender-name" value={requestForm.senderName} onChange={(e) => setRequestForm({ ...requestForm, senderName: e.target.value })} placeholder={t("courier.senderNamePlaceholder")} required />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">{t("courier.senderPhone")}</label>
-                    <Input value={requestForm.senderPhone} onChange={(e) => setRequestForm({ ...requestForm, senderPhone: e.target.value })} placeholder="+91 98765 43210" required />
+                    <label htmlFor="courier-sender-phone" className="block text-sm font-medium text-foreground mb-2">{t("courier.senderPhone")}</label>
+                    <Input id="courier-sender-phone" value={requestForm.senderPhone} onChange={(e) => setRequestForm({ ...requestForm, senderPhone: e.target.value })} placeholder="+91 98765 43210" required />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">{t("courier.pickupAddress")}</label>
-                  <Textarea value={requestForm.pickupAddress} onChange={(e) => setRequestForm({ ...requestForm, pickupAddress: e.target.value })} placeholder={t("courier.pickupAddressPlaceholder")} rows={2} required />
+                  <label htmlFor="courier-pickup-address" className="block text-sm font-medium text-foreground mb-2">{t("courier.pickupAddress")}</label>
+                  <Textarea id="courier-pickup-address" value={requestForm.pickupAddress} onChange={(e) => setRequestForm({ ...requestForm, pickupAddress: e.target.value })} placeholder={t("courier.pickupAddressPlaceholder")} rows={2} required />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">{t("courier.itemType")}</label>
-                    <select value={requestForm.itemType} onChange={(e) => setRequestForm({ ...requestForm, itemType: e.target.value })} required className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                    <label htmlFor="courier-item-type" className="block text-sm font-medium text-foreground mb-2">{t("courier.itemType")}</label>
+                    <select id="courier-item-type" value={requestForm.itemType} onChange={(e) => setRequestForm({ ...requestForm, itemType: e.target.value })} required className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
                       <option value="">{t("courier.selectItemType")}</option>
                       <option value="food">{t("courier.itemFood")}</option>
                       <option value="clothes">{t("courier.itemClothes")}</option>
@@ -243,13 +243,13 @@ const CourierSection = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">{t("courier.quantity")}</label>
-                    <Input type="number" min="1" value={requestForm.quantity} onChange={(e) => setRequestForm({ ...requestForm, quantity: e.target.value })} required />
+                    <label htmlFor="courier-quantity" className="block text-sm font-medium text-foreground mb-2">{t("courier.quantity")}</label>
+                    <Input id="courier-quantity" type="number" min="1" value={requestForm.quantity} onChange={(e) => setRequestForm({ ...requestForm, quantity: e.target.value })} required />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">{t("courier.deliveryAddress")}</label>
-                  <Textarea value={requestForm.deliveryAddress} onChange={(e) => setRequestForm({ ...requestForm, deliveryAddress: e.target.value })} placeholder={t("courier.deliveryAddressPlaceholder")} rows={2} required />
+                  <label htmlFor="courier-delivery-address" className="block text-sm font-medium text-foreground mb-2">{t("courier.deliveryAddress")}</label>
+                  <Textarea id="courier-delivery-address" value={requestForm.deliveryAddress} onChange={(e) => setRequestForm({ ...requestForm, deliveryAddress: e.target.value })} placeholder={t("courier.deliveryAddressPlaceholder")} rows={2} required />
                 </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>

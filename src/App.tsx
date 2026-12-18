@@ -23,6 +23,7 @@ import AIChat from "./pages/AIChat";
 import SupportModule from "./pages/SupportModule";
 import ContentReader from "./pages/ContentReader";
 import AdminFacilityManager from "./pages/AdminFacilityManager";
+import CourierModule from "./pages/CourierModule";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ const App = () => (
             <Route path="/needs" element={<NeedsBoard />} />
             <Route path="/facilities/:facilityId" element={<FacilityDetail />} />
             <Route path="/services/:serviceId" element={<ServiceDetail />} />
+            <Route path="/courier/:moduleKey" element={<CourierModule />} />
             <Route path="/chat" element={<AIChat />} />
             <Route path="/support/:moduleKey" element={<SupportModule />} />
             <Route path="/support/:moduleKey/read/:contentId" element={<ContentReader />} />

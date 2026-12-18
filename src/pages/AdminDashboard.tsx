@@ -33,7 +33,7 @@ interface CourierRequest {
   status: string; notes: string | null; otp_code: string | null; created_at: string; updated_at: string;
 }
 interface DeliveryPartner {
-  id: string; name: string; phone: string; address: string | null; is_available: boolean; created_at: string;
+  id: string; name: string; phone: string; address: string | null; is_available: boolean; approval_status: string; user_id: string | null; created_at: string;
 }
 interface Orphanage {
   id: string; name: string; address: string; phone: string; email: string | null;
@@ -236,10 +236,21 @@ const AdminDashboard = () => {
     });
     if (!error && data?.success) {
       let desc = `கூரியர் நிலை: ${statusLabels[newStatus]}`;
-      if (newStatus === "out_for_delivery" && data.otpCode) desc += ` | OTP: ${data.otpCode}`;
       toast({ title: "நிலை புதுப்பிக்கப்பட்டது", description: desc });
       fetchCouriers();
+    } else {
+      toast({ title: "நிலையைப் புதுப்பிக்க முடியவில்லை", description: data?.error || error?.message || "மீண்டும் முயற்சிக்கவும்", variant: "destructive" });
     }
+  };
+
+  const updateDeliveryPartner = async (id: string, changes: Partial<Pick<DeliveryPartner, "approval_status" | "is_available">>) => {
+    const { error } = await supabase.from("delivery_partners").update(changes).eq("id", id);
+    if (error) {
+      toast({ title: "பார்ட்னர் நிலையைப் புதுப்பிக்க முடியவில்லை", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "பார்ட்னர் நிலை புதுப்பிக்கப்பட்டது" });
+    fetchPartners();
   };
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate("/login"); };
@@ -594,12 +605,6 @@ const AdminDashboard = () => {
                         {c.receiver_name && <p className="text-[10px] text-muted-foreground mt-0.5">பெறுநர்: {c.receiver_name}</p>}
                       </div>
                     </div>
-                    {c.otp_code && c.status === "out_for_delivery" && (
-                      <div className="flex items-center gap-2 p-2 bg-primary/10 rounded-lg">
-                        <span className="text-xs font-medium text-primary">OTP:</span>
-                        <span className="font-mono font-bold text-primary tracking-widest text-base sm:text-lg">{c.otp_code}</span>
-                      </div>
-                    )}
                     {c.status !== "delivered" && (
                       <Select onValueChange={(val) => updateCourierStatus(c.id, val as CourierStatus)}>
                         <SelectTrigger className="w-full sm:w-[200px] h-9 text-sm"><SelectValue placeholder="நிலையை மாற்றுங்கள்" /></SelectTrigger>
@@ -633,10 +638,22 @@ const AdminDashboard = () => {
                       <span className={`px-2 py-0.5 text-xs rounded-full ${p.is_available ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                         {p.is_available ? 'கிடைக்கும்' : 'கிடைக்காது'}
                       </span>
+                      <span className={`px-2 py-0.5 text-xs rounded-full ${p.approval_status === 'approved' ? 'bg-green-100 text-green-800' : p.approval_status === 'suspended' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                        {p.approval_status === 'approved' ? 'அங்கீகரிக்கப்பட்டது' : p.approval_status === 'suspended' ? 'நிறுத்தப்பட்டது' : 'அனுமதி நிலுவையில்'}
+                      </span>
                     </div>
                     <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{p.phone}</span>
                       {p.address && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{p.address}</span>}
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {p.user_id ? (
+                        <>
+                          {p.approval_status !== 'approved' && <Button size="sm" className="h-8 text-xs" onClick={() => updateDeliveryPartner(p.id, { approval_status: 'approved' })}>அங்கீகரி</Button>}
+                          {p.approval_status !== 'suspended' && <Button size="sm" variant="destructive" className="h-8 text-xs" onClick={() => updateDeliveryPartner(p.id, { approval_status: 'suspended' })}>நிறுத்து</Button>}
+                          <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => updateDeliveryPartner(p.id, { is_available: !p.is_available })}>{p.is_available ? 'கிடைக்காது என அமை' : 'கிடைக்கும் என அமை'}</Button>
+                        </>
+                      ) : <p className="text-xs text-muted-foreground">இந்த பார்ட்னர் உள்நுழைந்த கணக்குடன் இன்னும் இணைக்கப்படவில்லை.</p>}
                     </div>
                   </div>
                 ))}

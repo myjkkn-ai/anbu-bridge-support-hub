@@ -37,16 +37,14 @@ serve(async (req) => {
   if (!serviceKey || !url || !anonKey) return json({ error: "Submission service unavailable" }, 503);
 
   const authorization = req.headers.get("Authorization");
-  let senderUserId: string | null = null;
-  if (authorization) {
-    const caller = createClient(url, anonKey, { global: { headers: { Authorization: authorization } } });
-    const { data: { user } } = await caller.auth.getUser();
-    senderUserId = user?.id ?? null;
-  }
+  if (!authorization) return json({ error: "Please sign in before submitting a courier request" }, 401);
+  const caller = createClient(url, anonKey, { global: { headers: { Authorization: authorization } } });
+  const { data: { user } } = await caller.auth.getUser();
+  if (!user) return json({ error: "Please sign in before submitting a courier request" }, 401);
 
   const { senderName, senderPhone, pickupAddress, itemType, quantity, deliveryAddress, receiverName, receiverPhone, notes } = parsed.data;
   const database = createClient(url, serviceKey);
-  const { error } = await database.from("courier_requests").insert({
+  const { data: request, error } = await database.from("courier_requests").insert({
     sender_name: senderName,
     sender_phone: senderPhone,
     pickup_address: pickupAddress,
@@ -56,9 +54,9 @@ serve(async (req) => {
     receiver_name: receiverName ?? null,
     receiver_phone: receiverPhone ?? null,
     notes: notes ?? null,
-    sender_user_id: senderUserId,
-  });
+    sender_user_id: user.id,
+  }).select("id").single();
   if (error) return json({ error: "Unable to save courier request" }, 500);
 
-  return json({ success: true }, 201);
+  return json({ success: true, requestId: request.id }, 201);
 });
