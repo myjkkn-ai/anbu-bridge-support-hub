@@ -49,7 +49,24 @@ const generateReceiptNo = () => {
   return `HH-${dateStr}-${rand}`;
 };
 
+const escapeReceiptHtml = (value: string) => value
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
+
 const generateReceiptPDF = (data: ReceiptData, t: (key: string) => string) => {
+  const receipt = {
+    receiptNo: escapeReceiptHtml(data.receiptNo),
+    date: escapeReceiptHtml(data.date),
+    name: escapeReceiptHtml(data.name),
+    phone: escapeReceiptHtml(data.phone),
+    email: escapeReceiptHtml(data.email),
+    donationType: escapeReceiptHtml(data.donationType),
+    amount: data.amount,
+    message: escapeReceiptHtml(data.message),
+  };
   const html = `
 <!DOCTYPE html>
 <html>
@@ -80,16 +97,16 @@ const generateReceiptPDF = (data: ReceiptData, t: (key: string) => string) => {
     <h2>${t("donationForm.receiptTitle")}</h2>
   </div>
   <div class="receipt-no">
-    <strong>${t("donationForm.receiptNo")}:</strong> ${data.receiptNo}<br>
-    <strong>${t("donationForm.receiptDate")}:</strong> ${data.date}
+    <strong>${escapeReceiptHtml(t("donationForm.receiptNo"))}:</strong> ${receipt.receiptNo}<br>
+    <strong>${escapeReceiptHtml(t("donationForm.receiptDate"))}:</strong> ${receipt.date}
   </div>
   <table class="details">
-    <tr><td>${t("donationForm.receiptDonor")}</td><td>${data.name}</td></tr>
-    <tr><td>${t("donationForm.phone")}</td><td>${data.phone}</td></tr>
-    ${data.email ? `<tr><td>${t("donationForm.email")}</td><td>${data.email}</td></tr>` : ""}
-    <tr><td>${t("donationForm.receiptType")}</td><td>${data.donationType}</td></tr>
-    ${data.amount ? `<tr class="amount-row"><td>${t("donationForm.receiptAmount")}</td><td>₹${Number(data.amount).toLocaleString("en-IN")}</td></tr>` : ""}
-    ${data.message ? `<tr><td>${t("donationForm.note")}</td><td>${data.message}</td></tr>` : ""}
+    <tr><td>${escapeReceiptHtml(t("donationForm.receiptDonor"))}</td><td>${receipt.name}</td></tr>
+    <tr><td>${escapeReceiptHtml(t("donationForm.phone"))}</td><td>${receipt.phone}</td></tr>
+    ${receipt.email ? `<tr><td>${escapeReceiptHtml(t("donationForm.email"))}</td><td>${receipt.email}</td></tr>` : ""}
+    <tr><td>${escapeReceiptHtml(t("donationForm.receiptType"))}</td><td>${receipt.donationType}</td></tr>
+    ${receipt.amount ? `<tr class="amount-row"><td>${escapeReceiptHtml(t("donationForm.receiptAmount"))}</td><td>₹${Number(receipt.amount).toLocaleString("en-IN")}</td></tr>` : ""}
+    ${receipt.message ? `<tr><td>${escapeReceiptHtml(t("donationForm.note"))}</td><td>${receipt.message}</td></tr>` : ""}
   </table>
   <div class="thank-you">
     <p>${t("donationForm.receiptThankYou")}</p>

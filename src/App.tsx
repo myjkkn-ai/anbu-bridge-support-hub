@@ -14,12 +14,7 @@ import DonorDashboard from "./pages/DonorDashboard";
 import NeedsBoard from "./pages/NeedsBoard";
 import FacilityDetail from "./pages/FacilityDetail";
 import ServiceDetail from "./pages/ServiceDetail";
-import ChildrensDayEvent from "./pages/ChildrensDayEvent";
-import PongalEvent from "./pages/PongalEvent";
-import RepublicDayEvent from "./pages/RepublicDayEvent";
-import BlackThunderTrip from "./pages/BlackThunderTrip";
-import AnnualDayEvent from "./pages/AnnualDayEvent";
-import SportsDayEvent from "./pages/SportsDayEvent";
+import EventDetail from "./pages/EventDetail";
 import AIChat from "./pages/AIChat";
 import SupportModule from "./pages/SupportModule";
 import ContentReader from "./pages/ContentReader";
@@ -101,12 +96,7 @@ const App = () => (
               <Route path="/support/:moduleKey" element={<SupportModule />} />
               <Route path="/support/:moduleKey/read/:contentId" element={<ContentReader />} />
               <Route path="/chat/:threadId" element={<AIChat />} />
-              <Route path="/events/childrens-day" element={<ChildrensDayEvent />} />
-              <Route path="/events/pongal" element={<PongalEvent />} />
-              <Route path="/events/republic-day" element={<RepublicDayEvent />} />
-              <Route path="/events/black-thunder-trip" element={<BlackThunderTrip />} />
-              <Route path="/events/annual-day" element={<AnnualDayEvent />} />
-              <Route path="/events/sports-day" element={<SportsDayEvent />} />
+              <Route path="/events/:eventId" element={<EventDetail />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Route>
