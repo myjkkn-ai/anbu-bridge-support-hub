@@ -21,6 +21,7 @@ import ContentReader from "./pages/ContentReader";
 import AdminFacilityManager from "./pages/AdminFacilityManager";
 import CourierModule from "./pages/CourierModule";
 import Profile from "./pages/Profile";
+import AdminAccess, { clearAdminAccessGrant, getAdminAccessGrant } from "./pages/AdminAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 
@@ -68,6 +69,27 @@ const RequireVerifiedSignIn = () => {
   return <Outlet />;
 };
 
+const RequireAdminPanelPassword = () => {
+  const location = useLocation();
+  const [isChecking, setIsChecking] = useState(true);
+  const [isUnlocked, setIsUnlocked] = useState(false);
+
+  useEffect(() => {
+    const checkAccess = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      const grantedUserId = getAdminAccessGrant();
+      if (grantedUserId && grantedUserId !== user?.id) clearAdminAccessGrant();
+      setIsUnlocked(Boolean(user?.email_confirmed_at && grantedUserId === user.id));
+      setIsChecking(false);
+    };
+    void checkAccess();
+  }, []);
+
+  if (isChecking) return <div className="min-h-screen bg-background flex items-center justify-center" aria-label="Checking administrator access"><Loader2 className="w-7 h-7 text-primary animate-spin" /></div>;
+  if (!isUnlocked) return <Navigate to={`/admin-access?redirect=${encodeURIComponent(`${location.pathname}${location.search}${location.hash}`)}`} replace />;
+  return <Outlet />;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
@@ -80,12 +102,15 @@ const App = () => (
             <Route path="/signup" element={<Login />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             {/* Legacy auth routes redirect to unified login */}
-            <Route path="/admin-auth" element={<Navigate to="/login" replace />} />
+            <Route path="/admin-auth" element={<Navigate to="/admin-access" replace />} />
             <Route path="/donor-auth" element={<Navigate to="/login" replace />} />
             <Route element={<RequireVerifiedSignIn />}>
+              <Route path="/admin-access" element={<AdminAccess />} />
               <Route path="/" element={<Index />} />
-              <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/admin/facilities" element={<AdminFacilityManager />} />
+              <Route element={<RequireAdminPanelPassword />}>
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/admin/facilities" element={<AdminFacilityManager />} />
+              </Route>
               <Route path="/donor-dashboard" element={<DonorDashboard />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/needs" element={<NeedsBoard />} />

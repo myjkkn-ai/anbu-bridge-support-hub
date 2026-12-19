@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { clearAdminAccessGrant } from "./AdminAccess";
 import {
   helpApplicationStatusColors,
   helpApplicationStatusLabels,
@@ -290,7 +291,7 @@ const AdminDashboard = () => {
     fetchPartners();
   };
 
-  const handleLogout = async () => { await supabase.auth.signOut(); navigate("/login"); };
+  const handleLogout = async () => { clearAdminAccessGrant(); await supabase.auth.signOut(); navigate("/login"); };
   const formatDate = (s: string) => new Date(s).toLocaleDateString("ta-IN", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
   const unreadNotificationCount = notifications.filter((notification) => !notification.read_at).length;
