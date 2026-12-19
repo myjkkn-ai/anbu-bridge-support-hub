@@ -77,7 +77,7 @@ const Footer = () => {
             © {currentYear} Helping Hearts Children Home. {t("footer.copyright")}
           </p>
           <div className="flex items-center gap-4">
-            <Link to="/admin-access" className="text-background/40 hover:text-primary text-sm flex items-center gap-1 transition-colors duration-200">
+            <Link to="/admin-login" className="text-background/40 hover:text-primary text-sm flex items-center gap-1 transition-colors duration-200">
               <Shield className="w-3 h-3" />
               {t("footer.admin")}
             </Link>

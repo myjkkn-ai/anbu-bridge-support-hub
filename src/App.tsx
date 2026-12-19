@@ -101,6 +101,7 @@ const App = () => (
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Login />} />
+            <Route path="/admin-login" element={<Login />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             {/* Legacy auth routes redirect to unified login */}
             <Route path="/admin-auth" element={<Navigate to="/admin-access" replace />} />
