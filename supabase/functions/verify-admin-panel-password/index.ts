@@ -28,9 +28,10 @@ serve(async (req) => {
 
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const panelPassword = Deno.env.get("ADMIN_PANEL_PASSWORD");
   const authorization = req.headers.get("Authorization");
-  if (!url || !anonKey || !panelPassword) return response({ error: "Service unavailable" }, 503);
+  if (!url || !anonKey || !serviceKey || !panelPassword) return response({ error: "Service unavailable" }, 503);
   if (!authorization) return response({ error: "Sign in required" }, 401);
 
   const caller = createClient(url, anonKey, { global: { headers: { Authorization: authorization } } });
@@ -48,6 +49,14 @@ serve(async (req) => {
   if (!constantTimeEqual(parsed.data.password, panelPassword)) {
     return response({ error: "Incorrect administrator password" }, 401);
   }
+
+  const database = createClient(url, serviceKey);
+  await database.from("admin_activity_logs").insert({
+    admin_user_id: user.id,
+    action: "admin_logged_in",
+    target_type: "administrator",
+    target_id: user.id,
+  });
 
   return response({ verified: true }, 200);
 });

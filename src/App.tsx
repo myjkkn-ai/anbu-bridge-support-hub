@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminPortal from "./pages/AdminPortal";
 import DonorDashboard from "./pages/DonorDashboard";
 import NeedsBoard from "./pages/NeedsBoard";
 import FacilityDetail from "./pages/FacilityDetail";
@@ -109,6 +110,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route element={<RequireAdminPanelPassword />}>
                 <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/admin/portal" element={<AdminPortal />} />
                 <Route path="/admin/facilities" element={<AdminFacilityManager />} />
               </Route>
               <Route path="/donor-dashboard" element={<DonorDashboard />} />

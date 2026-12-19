@@ -12,3 +12,4 @@
 - Require a verified email account on every app route except sign-in, account creation, and password reset, while preserving the requested internal path through sign-in so shared links do not expose app content before authentication.
 - Require both the protected administrator role and a server-verified panel password before rendering administrator routes, so a shared password alone cannot grant access.
 - Record verified sign-ins through the server and expose the resulting activity only to administrators, so login identities never appear to regular users.
+- Route administrator portal reads and changes through the server-side admin service with a verified role check and append-only audit record, so private management data and actions never depend on browser-only permissions.

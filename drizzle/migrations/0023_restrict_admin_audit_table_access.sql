@@ -1,0 +1,1 @@
+REVOKE SELECT ON public.admin_activity_logs FROM anon, authenticated;

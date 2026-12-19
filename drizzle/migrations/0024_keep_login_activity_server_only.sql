@@ -1,0 +1,1 @@
+REVOKE SELECT ON public.login_activity FROM authenticated;

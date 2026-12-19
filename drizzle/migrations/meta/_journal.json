@@ -155,6 +155,27 @@
       "when": 1797657645208,
       "tag": "0021_add_login_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797658226365,
+      "tag": "0022_add_admin_portal_audit_and_message_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797658432625,
+      "tag": "0023_restrict_admin_audit_table_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797658486953,
+      "tag": "0024_keep_login_activity_server_only",
+      "breakpoints": true
     }
   ]
 }

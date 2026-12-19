@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_activity_logs: {
+        Row: {
+          action: string
+          admin_user_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          target_id: string | null
+          target_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_user_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          admin_user_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+          target_type?: string
+        }
+        Relationships: []
+      }
       admin_notifications: {
         Row: {
           amount: number | null
@@ -108,6 +139,7 @@ export type Database = {
       }
       contact_messages: {
         Row: {
+          admin_status: string
           application_details: Json | null
           application_status: string
           created_at: string
@@ -120,6 +152,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_status?: string
           application_details?: Json | null
           application_status?: string
           created_at?: string
@@ -131,6 +164,7 @@ export type Database = {
           service_key?: string | null
         }
         Update: {
+          admin_status?: string
           application_details?: Json | null
           application_status?: string
           created_at?: string

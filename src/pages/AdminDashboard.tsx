@@ -178,8 +178,8 @@ const AdminDashboard = () => {
   };
 
   const fetchLoginActivity = async () => {
-    const { data } = await supabase.from("login_activity").select("id,email,full_name,provider,signed_in_at").order("signed_in_at", { ascending: false }).limit(100);
-    setLoginActivity(data || []);
+    const { data, error } = await supabase.functions.invoke("admin-portal", { body: { action: "list_login_activity" } });
+    if (!error && data?.activity) setLoginActivity(data.activity);
   };
 
   const fetchMessages = async () => {
@@ -300,7 +300,7 @@ const AdminDashboard = () => {
     fetchPartners();
   };
 
-  const handleLogout = async () => { clearAdminAccessGrant(); await supabase.auth.signOut(); navigate("/login"); };
+  const handleLogout = async () => { await supabase.functions.invoke("admin-portal", { body: { action: "record_logout" } }); clearAdminAccessGrant(); await supabase.auth.signOut(); navigate("/login"); };
   const formatDate = (s: string) => new Date(s).toLocaleDateString("ta-IN", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
   const unreadNotificationCount = notifications.filter((notification) => !notification.read_at).length;
@@ -343,6 +343,10 @@ const AdminDashboard = () => {
               <Button variant="outline" size="sm" onClick={() => navigate("/admin/facilities")}>
                 <Package className="w-4 h-4" />
                 <span className="hidden sm:inline ml-1">Facility content</span>
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => navigate("/admin/portal")}>
+                <Shield className="w-4 h-4" />
+                <span className="hidden sm:inline ml-1">Admin portal</span>
               </Button>
               <Button variant="outline" size="sm" onClick={() => navigate("/")}>
                 <Home className="w-4 h-4" />
