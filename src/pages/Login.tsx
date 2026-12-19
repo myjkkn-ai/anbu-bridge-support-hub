@@ -83,8 +83,14 @@ const Login = () => {
       navigate(roleData ? "/admin" : "/donor-dashboard", { replace: true });
     };
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
-      if (session?.user) void checkAndRedirect();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!session?.user) return;
+      void (async () => {
+        if (event === "SIGNED_IN" && session.user.email_confirmed_at) {
+          await supabase.functions.invoke("record-login-activity", { body: {} });
+        }
+        await checkAndRedirect();
+      })();
     });
     void checkAndRedirect();
     return () => subscription.unsubscribe();

@@ -473,6 +473,34 @@ export type Database = {
           },
         ]
       }
+      login_activity: {
+        Row: {
+          email: string
+          full_name: string | null
+          id: string
+          provider: string
+          signed_in_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          full_name?: string | null
+          id?: string
+          provider?: string
+          signed_in_at?: string
+          user_id: string
+        }
+        Update: {
+          email?: string
+          full_name?: string | null
+          id?: string
+          provider?: string
+          signed_in_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       orphanages: {
         Row: {
           address: string

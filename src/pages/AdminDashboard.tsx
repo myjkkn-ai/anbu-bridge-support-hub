@@ -25,7 +25,7 @@ import {
   Shield, LogOut, Mail, Phone, User, Calendar, MessageSquare,
   Loader2, RefreshCw, Home, Search, Filter, Truck, Package,
   MapPin, UserPlus, Building2, AlertTriangle, Heart, Check, Image,
-  X as XIcon, ChevronDown, ChevronUp, Bell, CheckCheck, MessageCircleHeart, Star, ClipboardList,
+  X as XIcon, ChevronDown, ChevronUp, Bell, CheckCheck, MessageCircleHeart, Star, ClipboardList, LogIn,
 } from "lucide-react";
 
 interface ContactMessage {
@@ -64,6 +64,9 @@ interface AdminNotification {
   id: string; event_type: string; title: string; details: string | null; amount: number | null;
   source_id: string | null; created_at: string; read_at: string | null;
 }
+interface LoginActivity {
+  id: string; email: string; full_name: string | null; provider: string; signed_in_at: string;
+}
 
 const statusLabels: Record<string, string> = {
   requested: "கோரப்பட்டது", accepted: "ஏற்றுக்கொள்ளப்பட்டது",
@@ -75,7 +78,7 @@ const statusColors: Record<string, string> = {
   delivered: "bg-green-100 text-green-800",
 };
 
-type TabKey = "notifications" | "messages" | "helpApplications" | "feedback" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
+type TabKey = "notifications" | "loginActivity" | "messages" | "helpApplications" | "feedback" | "volunteers" | "couriers" | "partners" | "orphanages" | "needs" | "donations";
 type CourierStatus = "requested" | "accepted" | "picked_up" | "out_for_delivery" | "delivered";
 
 const AdminDashboard = () => {
@@ -90,6 +93,7 @@ const AdminDashboard = () => {
   const [urgentNeeds, setUrgentNeeds] = useState<UrgentNeed[]>([]);
   const [donationRecords, setDonationRecords] = useState<DonationRecord[]>([]);
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
+  const [loginActivity, setLoginActivity] = useState<LoginActivity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("notifications");
@@ -165,12 +169,17 @@ const AdminDashboard = () => {
   };
 
   const fetchAll = () => {
-    fetchNotifications(); fetchMessages(); fetchFeedback(); fetchVolunteers(); fetchCouriers(); fetchPartners(); fetchOrphanages(); fetchNeeds(); fetchDonations();
+    fetchNotifications(); fetchLoginActivity(); fetchMessages(); fetchFeedback(); fetchVolunteers(); fetchCouriers(); fetchPartners(); fetchOrphanages(); fetchNeeds(); fetchDonations();
   };
 
   const fetchNotifications = async () => {
     const { data } = await supabase.from("admin_notifications").select("*").order("created_at", { ascending: false }).limit(100);
     setNotifications(data || []);
+  };
+
+  const fetchLoginActivity = async () => {
+    const { data } = await supabase.from("login_activity").select("id,email,full_name,provider,signed_in_at").order("signed_in_at", { ascending: false }).limit(100);
+    setLoginActivity(data || []);
   };
 
   const fetchMessages = async () => {
@@ -297,6 +306,7 @@ const AdminDashboard = () => {
   const unreadNotificationCount = notifications.filter((notification) => !notification.read_at).length;
   const tabs = [
     { key: "notifications" as TabKey, icon: Bell, label: "அறிவிப்புகள்", count: unreadNotificationCount },
+    { key: "loginActivity" as TabKey, icon: LogIn, label: "Login activity", count: loginActivity.length },
     { key: "messages" as TabKey, icon: MessageSquare, label: "செய்திகள்", count: filteredMessages.length },
     { key: "helpApplications" as TabKey, icon: ClipboardList, label: "உதவி விண்ணப்பங்கள்", count: helpApplications.length },
     { key: "feedback" as TabKey, icon: MessageCircleHeart, label: "கருத்துகள்", count: feedbackEntries.length },
@@ -453,6 +463,37 @@ const AdminDashboard = () => {
                           <CheckCheck className="w-4 h-4" />
                         </Button>
                       )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "loginActivity" && (
+          <div className="bg-card rounded-xl sm:rounded-2xl border border-border overflow-hidden">
+            <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-semibold text-foreground text-sm sm:text-base">Recent login activity</h2>
+                <p className="text-xs text-muted-foreground mt-1">This list is visible only to administrators.</p>
+              </div>
+              <Button variant="outline" size="sm" onClick={fetchLoginActivity}>
+                <RefreshCw className="w-4 h-4" />
+                <span className="hidden sm:inline ml-1">Refresh</span>
+              </Button>
+            </div>
+            {loginActivity.length === 0 ? (
+              <div className="p-8 text-center"><LogIn className="w-10 h-10 text-muted-foreground/50 mx-auto mb-2" /><p className="text-sm text-muted-foreground">No recent sign-ins yet.</p></div>
+            ) : (
+              <div className="divide-y divide-border">
+                {loginActivity.map((activity) => (
+                  <div key={activity.id} className="p-3 sm:p-4 flex items-start gap-3">
+                    <div className="mt-0.5 w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0"><LogIn className="w-4 h-4" /></div>
+                    <div className="min-w-0">
+                      <p className="font-medium text-foreground text-sm truncate">{activity.full_name || "Registered user"}</p>
+                      <p className="text-sm text-muted-foreground truncate">{activity.email}</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground mt-2">{formatDate(activity.signed_in_at)} · {activity.provider}</p>
                     </div>
                   </div>
                 ))}
