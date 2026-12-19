@@ -9,3 +9,4 @@
 - Use Razorpay for official verified donation payments once its workspace connector is enabled, so UPI and bank-payment status comes from the authorised provider.
 - Require an administrator-approved delivery partner account before a person can accept or update a courier delivery, so assignment and status changes stay authorised.
 - Keep user-editable account details in owner-only profiles while roles remain in `user_roles`, so profile updates cannot grant elevated access.
+- Require a verified email account on every app route except sign-in, account creation, and password reset, while preserving the requested internal path through sign-in so shared links do not expose app content before authentication.
